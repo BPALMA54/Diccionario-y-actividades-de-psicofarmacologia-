@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Psicofarmacología</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f2ed;--white:#fff;--ink:#18182a;--ink2:#474760;--ink3:#9494ae;
+  --border:#e4e2da;--gold:#b8993a;--gold-l:#fdf6e3;
+  --fs:'Playfair Display',serif;--fb:'Outfit',sans-serif;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--fb);min-height:100vh;font-size:15px}
+/* HERO */
+.hero{background:var(--ink);padding:48px 44px 40px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,0.025);pointer-events:none}
+.hero-chip{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.3);font-weight:600;margin-bottom:14px}
+.hero-title{font-family:var(--fs);font-size:36px;color:#fff;line-height:1.15;margin-bottom:8px}
+.hero-title em{color:var(--gold);font-style:normal}
+.hero-sub{font-size:13px;color:rgba(255,255,255,.4);font-weight:300;margin-bottom:26px}
+.search-wrap{max-width:460px;display:flex;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;transition:border-color .2s}
+.search-wrap:focus-within{border-color:rgba(184,153,58,.5)}
+.s-ico{margin-left:13px;font-size:14px;opacity:.35;flex-shrink:0}
+.search-wrap input{flex:1;padding:12px 14px;background:transparent;border:none;outline:none;color:#fff;font-family:var(--fb);font-size:14px}
+.search-wrap input::placeholder{color:rgba(255,255,255,.28)}
+.hero-stats{display:flex;gap:28px;margin-top:22px}
+.stat{font-size:11px;color:rgba(255,255,255,.32)}
+.stat strong{display:block;font-size:19px;font-weight:600;color:rgba(255,255,255,.72);font-family:var(--fs);margin-bottom:1px}
+/* LAYOUT */
+.body{display:flex;min-height:calc(100vh - 210px)}
+/* SIDEBAR */
+.side{width:224px;flex-shrink:0;background:var(--white);border-right:1px solid var(--border);padding:20px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side-lbl{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:600;padding:0 8px;margin:14px 0 6px}
+.sb{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border-radius:9px;border:none;background:none;cursor:pointer;font-family:var(--fb);font-size:12.5px;color:var(--ink2);text-align:left;transition:all .15s}
+.sb:hover{background:#f1efe8;color:var(--ink)}
+.sb.on{background:var(--ink);color:#fff}
+.sb.on .sp{background:rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+.si{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.sn{flex:1}
+.sp{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:#eeece6;color:var(--ink3)}
+.sdiv{height:1px;background:var(--border);margin:8px 4px}
+/* MAIN */
+.main{flex:1;padding:30px 34px;min-width:0}
+/* SECTION HEADER */
+.sh{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.sh-tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:5px}
+.sh-name{font-family:var(--fs);font-size:24px;color:var(--ink);line-height:1.2}
+.sh-desc{font-size:12.5px;color:var(--ink3);margin-top:4px;font-weight:300}
+.sh-badge{font-size:11.5px;color:var(--ink3);background:#eeecea;padding:5px 13px;border-radius:20px;white-space:nowrap;align-self:center}
+/* ENTRY CARDS */
+.elist{display:flex;flex-direction:column;gap:7px}
+.entry{background:var(--white);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.entry:hover{border-color:#ccc;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.entry.open{border-color:#c0bdb6;box-shadow:0 3px 16px rgba(0,0,0,.07)}
+.eh{display:flex;align-items:center;gap:13px;padding:13px 17px}
+.ecolor{width:4px;height:34px;border-radius:4px;flex-shrink:0}
+.emain{flex:1;min-width:0}
+.eterm{font-size:14.5px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.esnip{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:300}
+.etag{font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap;margin-left:auto;flex-shrink:0}
+.echev{color:var(--ink3);font-size:10px;margin-left:8px;transition:transform .2s;flex-shrink:0}
+.entry.open .echev{transform:rotate(180deg)}
+/* ENTRY BODY */
+.ebody{display:none;border-top:1px solid #f0ede6;padding:0}
+.entry.open .ebody{display:block}
+/* TAB SWITCHER inside card */
+.def-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:#faf9f6}
+.dt{padding:9px 16px;font-size:12px;font-weight:500;color:var(--ink3);cursor:pointer;border:none;background:none;font-family:var(--fb);border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px}
+.dt.on{color:var(--ink);border-bottom-color:var(--ink)}
+.def-panel{padding:18px 18px 6px 36px}
+.def-panel.hidden{display:none}
+/* Definition styles */
+.def-tecnica{font-size:14px;color:var(--ink);line-height:1.75;font-weight:300}
+.def-simple{font-size:14px;color:var(--ink2);line-height:1.75;font-weight:300}
+.def-simple .analogy{display:inline-block;background:var(--gold-l);border-left:3px solid var(--gold);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:8px;font-size:13px;color:var(--ink)}
+.info-chips{display:flex;flex-wrap:wrap;gap:7px;padding:10px 18px 18px 36px}
+.chip{display:flex;align-items:flex-start;gap:8px;background:#f9f8f4;border:1px solid var(--border);border-radius:9px;padding:9px 13px;font-size:12.5px;line-height:1.55;color:var(--ink2);flex:1;min-width:200px}
+.chip-lbl{font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);white-space:nowrap;padding-top:1px;flex-shrink:0}
+.chip.warn{border-color:#fca5a5;background:#fff5f5}
+.chip.warn .chip-lbl{color:#b91c1c}
+/* QUIZ GAME */
+.game-wrap{max-width:680px}
+.game-header{margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.game-title{font-family:var(--fs);font-size:24px;color:var(--ink);margin-bottom:4px}
+.game-sub{font-size:13px;color:var(--ink3);font-weight:300}
+.score-bar{display:flex;gap:12px;margin-bottom:24px}
+.score-card{flex:1;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px 16px;text-align:center}
+.score-num{font-family:var(--fs);font-size:26px;font-weight:700;color:var(--ink)}
+.score-lbl{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.progress-bar-wrap{background:#eeecea;border-radius:8px;height:5px;margin-bottom:22px;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:8px;background:var(--ink);transition:width .4s}
+.qcard{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.qnum{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);font-weight:600;margin-bottom:8px}
+.qtext{font-size:16px;font-weight:500;color:var(--ink);line-height:1.6;padding:22px 22px 18px}
+.qopts{display:flex;flex-direction:column;gap:8px;padding:0 22px 22px}
+.qopt{padding:12px 16px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--ink2);background:var(--white);font-family:var(--fb);text-align:left;transition:all .15s;line-height:1.5}
+.qopt:hover:not(:disabled){border-color:#aaa;background:#faf9f6}
+.qopt.correct{border-color:#16a34a;background:#f0fdf4;color:#15803d;pointer-events:none}
+.qopt.wrong{border-color:#dc2626;background:#fef2f2;color:#b91c1c;pointer-events:none}
+.qopt.reveal{border-color:#16a34a;background:#f0fdf4;color:#15803d;pointer-events:none}
+.qopt:disabled{pointer-events:none}
+.qfeedback{margin:0 22px 18px;padding:12px 16px;border-radius:10px;font-size:13px;line-height:1.6;display:none}
+.qfeedback.show{display:block}
+.qfeedback.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.qfeedback.fail{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+.qnext{margin:0 22px 22px;padding:11px 20px;background:var(--ink);color:#fff;border:none;border-radius:10px;font-family:var(--fb);font-size:13.5px;font-weight:500;cursor:pointer;display:none;transition:opacity .15s}
+.qnext:hover{opacity:.85}
+.game-end{text-align:center;padding:40px 20px}
+.end-title{font-family:var(--fs);font-size:28px;color:var(--ink);margin-bottom:8px}
+.end-sub{font-size:14px;color:var(--ink3);margin-bottom:24px}
+.end-score{font-family:var(--fs);font-size:64px;color:var(--ink);margin:16px 0}
+.end-grade{font-size:16px;font-weight:500;padding:6px 20px;border-radius:20px;display:inline-block;margin-bottom:24px}
+.restart-btn{padding:12px 28px;background:var(--ink);color:#fff;border:none;border-radius:10px;font-family:var(--fb);font-size:14px;cursor:pointer}
+/* HALF LIFE EXERCISES */
+.hl-wrap{max-width:720px}
+.hl-header{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.hl-title{font-family:var(--fs);font-size:24px;color:var(--ink);margin-bottom:4px}
+.hl-sub{font-size:13px;color:var(--ink3);font-weight:300}
+.hl-tabs{display:flex;gap:6px;margin-bottom:22px}
+.hl-tab{padding:8px 18px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-family:var(--fb);font-size:12.5px;color:var(--ink2);cursor:pointer;transition:all .15s}
+.hl-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hl-section{display:none}
+.hl-section.on{display:block}
+/* Calculator */
+.calc-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:22px}
+.calc-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:16px}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.inp-group{display:flex;flex-direction:column;gap:5px}
+.inp-lbl{font-size:11.5px;font-weight:500;color:var(--ink3)}
+.inp-field{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--fb);font-size:14px;color:var(--ink);background:var(--bg);outline:none;transition:border-color .15s}
+.inp-field:focus{border-color:#888}
+.inp-select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--fb);font-size:14px;color:var(--ink);background:var(--bg);outline:none;appearance:none}
+.calc-btn{padding:10px 22px;background:var(--ink);color:#fff;border:none;border-radius:9px;font-family:var(--fb);font-size:13.5px;cursor:pointer;margin-bottom:18px;transition:opacity .15s}
+.calc-btn:hover{opacity:.85}
+.calc-result{background:#f9f8f4;border:1px solid var(--border);border-radius:10px;padding:16px;display:none}
+.calc-result.show{display:block}
+.res-main{font-family:var(--fs);font-size:28px;color:var(--ink);margin-bottom:12px}
+.res-table{width:100%;border-collapse:collapse;font-size:13px}
+.res-table th{text-align:left;color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 0;border-bottom:1px solid var(--border)}
+.res-table td{padding:6px 0;border-bottom:1px solid #f0ede6;color:var(--ink2)}
+.res-table td:last-child{text-align:right;font-weight:500;color:var(--ink)}
+/* Visual timeline */
+.timeline{margin-top:16px}
+.tl-bar{height:28px;background:#eeecea;border-radius:8px;overflow:hidden;position:relative;margin-bottom:4px}
+.tl-fill{height:100%;border-radius:8px;background:var(--ink);transition:width .6s;display:flex;align-items:center;padding-left:8px;font-size:11px;color:#fff;min-width:4px}
+.tl-label{font-size:11px;color:var(--ink3);margin-bottom:8px;margin-top:2px}
+/* Exercises */
+.ex-card{background:var(--white);border:1px solid var(--border);border-radius:13px;margin-bottom:12px;overflow:hidden}
+.ex-head{padding:16px 18px;display:flex;align-items:center;gap:12px}
+.ex-num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ex-q{flex:1;font-size:14px;color:var(--ink);line-height:1.6;font-weight:400}
+.ex-difficulty{font-size:10px;padding:2px 9px;border-radius:20px;flex-shrink:0}
+.ex-body{border-top:1px solid var(--border);padding:16px 18px}
+.ex-input-row{display:flex;gap:10px;margin-bottom:12px;align-items:flex-end}
+.ex-answer{flex:1;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--fb);font-size:14px;outline:none;transition:border-color .15s}
+.ex-answer:focus{border-color:#888}
+.ex-check{padding:9px 16px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-family:var(--fb);font-size:13px;cursor:pointer}
+.ex-feedback{font-size:13px;line-height:1.6;padding:10px 14px;border-radius:8px;display:none}
+.ex-feedback.show{display:block}
+.ex-feedback.ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d}
+.ex-feedback.fail{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
+.ex-reveal{display:none;font-size:13px;color:var(--ink2);background:#f9f8f4;border:1px solid var(--border);padding:10px 14px;border-radius:8px;line-height:1.7;margin-top:8px}
+.ex-reveal.show{display:block}
+/* search highlight */
+mark{background:rgba(184,153,58,.28);color:var(--ink);border-radius:3px;padding:0 2px}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d0cdc6;border-radius:3px}
+</style>
+</head>
+<body>
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-chip">Referencia clínica interactiva</div>
+  <div class="hero-title">Diccionario de <em>Psicofarmacología</em></div>
+  <div class="hero-sub">Definiciones técnicas + lenguaje simple · Juego de conceptos · Ejercicios de vida media</div>
+  <div class="search-wrap">
+    <span class="s-ico">🔍</span>
+    <input type="text" id="srch" placeholder="Buscar término, fármaco, enzima…" oninput="doSearch()">
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><strong id="stotal">0</strong>Términos</div>
+    <div class="stat"><strong>12</strong>Categorías</div>
+    <div class="stat"><strong>2</strong>Modos def.</div>
+    <div class="stat"><strong>3</strong>Juegos</div>
+  </div>
+</div>
+
+<div class="body">
+<!-- SIDEBAR -->
+<nav class="side" id="sideNav"></nav>
+<!-- MAIN -->
+<div class="main" id="mainArea"></div>
+</div>
+
+<script>
+/* ─── CATEGORIES ─── */
+const CAT={
+  adme:{n:'ADME',f:'Farmacocinética',i:'🧪',c:'#2d9e6b',l:'#e8f7f0',d:'Absorción, distribución, metabolismo y eliminación'},
+  farmacodin:{n:'Farmacodinámica',f:'Farmacodinámica',i:'⚗️',c:'#4a7cf5',l:'#eaeffd',d:'Receptores, mecanismos de acción y respuesta'},
+  clinica:{n:'Clínica',f:'Conceptos Clínicos',i:'🏥',c:'#d97706',l:'#fef3e0',d:'Steady state, tolerancia, latencia, titulación'},
+  cyp:{n:'CYP450',f:'Enzimas CYP450',i:'🔬',c:'#dc2626',l:'#fdecea',d:'Metabolismo enzimático e interacciones'},
+  nt:{n:'Neurotransmisores',f:'Neurotransmisores',i:'🧠',c:'#7c3aed',l:'#f0ebfd',d:'Dopamina, serotonina, GABA, glutamato y más'},
+  interacc:{n:'Interacciones',f:'Interacciones Farmacológicas',i:'⚡',c:'#0d9488',l:'#e0f7f5',d:'Farmacocinéticas, farmacodinámicas, P-gp'},
+  toxicidad:{n:'Toxicidad',f:'Toxicidad y Seguridad',i:'⚠️',c:'#be185d',l:'#fce7f2',d:'Síndromes graves, IT estrecho, monitoreo'},
+  formas:{n:'Formas',f:'Formas Farmacéuticas',i:'💊',c:'#b45309',l:'#fdf3e0',d:'LP, depot, LAI, biodisponibilidad por vía'},
+  poblaciones:{n:'Poblaciones',f:'Poblaciones Especiales',i:'👥',c:'#065f46',l:'#d1fae5',d:'Embarazo, lactancia, geriatría, insuf. orgánica'},
+  tdm:{n:'TDM',f:'Monitoreo Terapéutico',i:'📊',c:'#1e40af',l:'#dbeafe',d:'Niveles plasmáticos, litio, valproato, clozapina'},
+  clases:{n:'Clases',f:'Clases de Psicofármacos',i:'📋',c:'#9d174d',l:'#fce7f2',d:'ISRS, ATC, IMAO, antipsicóticos, estabilizadores'},
+  genetica:{n:'Genómica',f:'Farmacogenómica',i:'🧬',c:'#4f46e5',l:'#eef2ff',d:'CYP2D6, CYP2C19, metabolizadores, HLA'}
+};
+
+/* ─── DATA ─── (term, category, def tecnica, def simple, analogy, ejemplo, clave, ojo) */
+const DATA=[
+  /* ADME */
+  {c:'adme',t:'Absorción',dt:'Proceso mediante el cual el fármaco es transferido desde el sitio de administración hacia la circulación sistémica. Depende de la vía, la forma farmacéutica, el pH y la solubilidad.',ds:'Es el camino que recorre el medicamento desde que lo tomas hasta que llega a tu sangre.',an:'Imagínalo como una esponja: dependiendo de su material y del líquido, absorbe más o menos cantidad y a distinta velocidad.',ej:'La sertralina se absorbe en el intestino delgado. Tomar comida con la dosis puede aumentar su absorción en un 29%.',clave:'La absorción oral está sujeta al efecto de primer paso hepático, que puede reducir significativamente la cantidad de fármaco activo que llega a la circulación.',ojo:'Antiácidos, alimentos y la motilidad GI pueden alterar la tasa y extensión de absorción de muchos psicofármacos.'},
+  {c:'adme',t:'Biodisponibilidad (F)',dt:'Fracción de la dosis administrada que llega de forma activa y sin cambios a la circulación sistémica. Por vía IV siempre es 100%. Se expresa en porcentaje.',ds:'De todo el medicamento que tomas, solo una parte llega activa a tu sangre. La biodisponibilidad te dice cuánto exactamente.',an:'Si comes 10 uvas pero solo 7 llegan a tu estómago (el resto lo tira el camino), tu biodisponibilidad de uvas es 70%.',ej:'Fluoxetina oral: F≈72%. Clozapina oral: F≈50-60% por amplia variabilidad en el metabolismo de primer paso.',clave:'F = (AUC oral / AUC IV) × 100. Determina qué dosis oral equivale a una dosis IV.',ojo:'Inhibidores/inductores de enzimas CYP pueden alterar significativamente la biodisponibilidad oral al modificar el efecto de primer paso.'},
+  {c:'adme',t:'Volumen de distribución (Vd)',dt:'Parámetro farmacocinético hipotético que relaciona la cantidad total de fármaco en el organismo con su concentración plasmática. No representa un volumen anatómico real.',ds:'Es una medida de qué tanto le gusta al medicamento "esconderse" en los tejidos en vez de quedarse en la sangre.',an:'Si tiras 100 kg de sal al mar, la concentración en el agua es baja aunque la cantidad total sea alta. Si la tiras en un vaso, la concentración es altísima. El Vd es eso: ¿en qué volumen "estaría" el fármaco si estuviera todo en la sangre?',ej:'Amitriptilina Vd≈20 L/kg → muy distribuida en tejidos. Litio Vd≈0.7 L/kg → se queda principalmente en el agua corporal.',clave:'Vd alto → fármaco difícil de eliminar por diálisis, muy distribuido en tejidos, pasa bien la BHE. Vd bajo → se queda en plasma.',ojo:''},
+  {c:'adme',t:'Unión a proteínas plasmáticas',dt:'Porcentaje del fármaco que se une reversiblemente a proteínas plasmáticas (albumina y α1-glicoproteína ácida). Solo la fracción libre es farmacológicamente activa.',ds:'El medicamento viaja en la sangre unido a proteínas como si fueran asientos de bus. Solo los pasajeros que no están sentados (fracción libre) pueden "bajar" y hacer efecto.',an:'Las proteínas son como un taxi: el medicamento va cómodamente pero no puede actuar mientras está dentro. Solo actúa cuando se baja.',ej:'Valproato: 90-95% unido. En un paciente desnutrido con poca albúmina, la fracción libre sube → toxicidad a "niveles normales".',clave:'Solo el fármaco libre cruza membranas, se une a receptores y puede ser eliminado por el riñón o metabolizado por el hígado.',ojo:'Dos fármacos con alta unión a proteínas pueden desplazarse mutuamente, aumentando la fracción libre de uno o ambos → riesgo de toxicidad.'},
+  {c:'adme',t:'Metabolismo de primer paso',dt:'Biotransformación hepática e intestinal que reduce la cantidad de fármaco activo que llega a circulación sistémica tras la administración oral, antes de alcanzar el órgano diana.',ds:'Cuando tomas un medicamento oral, pasa primero por el hígado antes de llegar al resto del cuerpo. El hígado "se queda" con parte del fármaco. Eso es el primer paso.',an:'Es como pasar por aduanas antes de entrar al país: el hígado confisca una parte del medicamento antes de dejarlo circular libremente.',ej:'Imipramina: biodisponibilidad oral ≈50% vs IM debido al extenso primer paso hepático.',clave:'Inductores CYP aumentan el primer paso → ↓ biodisponibilidad. Inhibidores CYP lo reducen → ↑ biodisponibilidad.',ojo:'Las vías sublingual e IV evitan completamente el primer paso (útil en urgencias con lorazepam IV/IM).'},
+  {c:'adme',t:'Metabolismo hepático',dt:'Fase I: reacciones de oxidación, reducción e hidrólisis catalizadas por CYP450 → metabolitos activos o tóxicos. Fase II: conjugación (glucuronidación, sulfatación, acetilación) → inactivación y aumento de hidrosolubilidad.',ds:'El hígado transforma el medicamento en pedazos más pequeños para eliminarlo. Primero lo "corta" (fase I) y luego lo "empaca en bolsas de agua" para mandarlo al riñón (fase II).',an:'El hígado es como una depuradora: primero rompe el medicamento (fase I) y luego lo hace soluble en agua para que el riñón lo pueda eliminar (fase II).',ej:'Diazepam → fase I: nordiazepam (activo). → fase II: glucuronidación → eliminación renal.',clave:'Fase I puede generar metabolitos activos (importante clínicamente). Fase II generalmente inactiva el compuesto.',ojo:'En daño hepático grave, ambas fases se comprometen → acumulación del fármaco original y de metabolitos activos.'},
+  {c:'adme',t:'Vida media (t½)',dt:'Tiempo necesario para que la concentración plasmática de un fármaco disminuya exactamente a la mitad. Determina el intervalo de dosificación, el tiempo para alcanzar el steady state y el tiempo para la eliminación completa.',ds:'Es cuánto tiempo tarda el medicamento en reducirse a la mitad en tu sangre. Si tenías 100mg y la vida media es 24h, en 24h tendrás 50mg.',an:'Imagina que tienes una vela que pierde la mitad de su tamaño cada hora. La vida media de la vela es 1 hora.',ej:'Fluoxetina: t½≈1-4 días (norfluoxetina: 4-16 días). Alprazolam: t½≈11h. Litio: t½≈24h.',clave:'Steady state y eliminación completa ocurren en ≈5×t½. Aumentar la dosis NO acelera el tiempo a steady state.',ojo:'Fluoxetina: t½ larga es ventaja (evita síndrome de discontinuación) pero interacciones persisten semanas tras suspender.'},
+  {c:'adme',t:'Clearance (aclaramiento)',dt:'Volumen de plasma depurado completamente del fármaco por unidad de tiempo. Principal determinante de la dosis de mantenimiento necesaria para mantener concentraciones terapéuticas estables.',ds:'Es la velocidad con que el cuerpo "limpia" el medicamento de la sangre. Si el clearance es alto, elimina el fármaco rápido y necesitas más dosis.',an:'Es como el filtro de una piscina: un filtro potente (alto clearance) limpia el agua rápido. Si el filtro está dañado (riñón enfermo), el agua se ensucia (el fármaco se acumula).',ej:'Si el clearance renal del litio disminuye (deshidratación, AINEs), la concentración sube → riesgo de toxicidad.',clave:'Dosis de mantenimiento = CL × Cpss diana. Si CL baja (IR, IH), hay que reducir la dosis para evitar acumulación.',ojo:''},
+  /* FARMACODINAMICA */
+  {c:'farmacodin',t:'Agonista',dt:'Fármaco que se une al receptor y lo activa, produciendo el mismo efecto biológico que el ligando endógeno o incluso mayor. Tiene eficacia intrínseca = 1.',ds:'Un medicamento que "enciende" el interruptor del receptor. Hace lo mismo que el mensajero natural del cuerpo, pero desde fuera.',an:'Es como tener una llave que abre la cerradura perfectamente y la puerta se abre de par en par.',ej:'Morfina: agonista total de receptores opioides μ. Produce analgesia igual o mayor que las endorfinas endógenas del propio cuerpo.',clave:'Eficacia intrínseca máxima (= 1). Puede producir el efecto máximo del sistema receptor (Emax completo).',ojo:''},
+  {c:'farmacodin',t:'Agonista parcial',dt:'Fármaco que se une al receptor y lo activa pero con una eficacia intrínseca menor al agonista total (entre 0 y 1). Tiene un "efecto techo" — no puede alcanzar el Emax del agonista pleno independientemente de la dosis.',ds:'Enciende el receptor, pero no al 100%. Tiene un límite máximo de efecto aunque subas la dosis hasta el infinito.',an:'Es una llave que entra en la cerradura pero solo abre la puerta hasta la mitad. No importa cuánta fuerza hagas, no abrirá más.',ej:'Aripiprazol: agonista parcial D2. Con poca dopamina actúa como agonista; con mucha dopamina actúa como antagonista funcional. Es un "estabilizador".',clave:'Comportamiento dual: funciona como agonista cuando hay poco neurotransmisor endógeno y como antagonista cuando hay exceso.',ojo:'Buspirona: agonista parcial 5-HT1A. En presencia de serotonina alta, reduce la transmisión → efecto ansiolítico sin sedación.'},
+  {c:'farmacodin',t:'Antagonista',dt:'Fármaco que se une al receptor sin activarlo, bloqueando el acceso del agonista endógeno. Competitivo: reversible y superable con mayor dosis de agonista. No competitivo: irreversible, reduce el Emax.',ds:'Un medicamento que bloquea el receptor sin activarlo. Como poner un tapón: el mensajero natural del cuerpo no puede entrar.',an:'Es una llave falsa que entra en la cerradura y bloquea el agujero, impidiendo que la llave real (el neurotransmisor) la abra.',ej:'Haloperidol: antagonista competitivo D2 → bloquea el exceso dopaminérgico → reduce alucinaciones y delirios.',clave:'El antagonista competitivo es desplazable con mayor dosis de agonista (el Emax no cambia, solo la EC50). El no competitivo baja el Emax.',ojo:''},
+  {c:'farmacodin',t:'Modulador alostérico positivo',dt:'Fármaco que se une a un sitio diferente al del ligando endógeno (sitio alostérico) y aumenta la respuesta del receptor al agonista endógeno. No activa el receptor directamente.',ds:'No enciende el receptor solo: potencia la acción del mensajero natural cuando ya está presente. Es como un amplificador.',an:'Es como el pedal de acelerador de un auto: no mueve el auto solo, pero cuando el motor ya funciona (GABA presente), acelera mucho más.',ej:'BZD (clonazepam, diazepam): potencian la acción del GABA en el receptor GABA-A → más apertura de canal Cl⁻ → mayor inhibición neuronal.',clave:'No activan el receptor sin GABA presente. Esto explica por qué tienen un "techo" natural de seguridad: sin GABA endógeno no hay efecto.',ojo:''},
+  {c:'farmacodin',t:'Índice terapéutico (IT)',dt:'Relación entre la dosis tóxica y la dosis terapéutica de un fármaco. IT = DL50/DE50 (o concentración mínima tóxica / concentración mínima efectiva). IT estrecho = mayor riesgo de toxicidad.',ds:'Es el margen de seguridad de un medicamento. Un IT amplio significa que hay mucho espacio entre la dosis que funciona y la que es tóxica. IT estrecho = hay que ser muy preciso con la dosis.',an:'Imagina cocinar con sal: con sal normal (IT amplio), un poco más o menos no importa. Con un veneno de cocina (IT estrecho), unos miligramos de más pueden ser fatales.',ej:'Litio: IT muy estrecho (0.6–1.2 mEq/L terapéutico; >1.5 tóxico; >2.5 potencialmente letal). Fluoxetina: IT amplio.',clave:'IT estrecho → requiere monitoreo de niveles plasmáticos (TDM). Ejemplos: litio, valproato, clozapina, carbamazepina, ATC.',ojo:''},
+  {c:'farmacodin',t:'Potencia (EC50)',dt:'Concentración del fármaco necesaria para producir el 50% de su efecto máximo (Emax). EC50 baja = alta potencia (necesita menos fármaco para producir la mitad del efecto máximo).',ds:'La potencia dice qué tan poco medicamento necesitas para que haga efecto. Un fármaco muy potente es efectivo a dosis muy bajas.',an:'Si con 1 chili picante ya sientes mucho picor, ese chili es muy "potente". Si necesitas 10 chilies para lo mismo, es poco potente.',ej:'Alprazolam es más potente que diazepam en receptores GABA-A (menor EC50), pero ambos tienen eficacia similar (Emax).',clave:'Potencia (EC50) ≠ Eficacia (Emax). Un fármaco puede ser muy potente pero con efecto máximo bajo, o poco potente pero con efecto máximo alto.',ojo:''},
+  /* CLINICA */
+  {c:'clinica',t:'Steady state',dt:'Estado farmacocinético en el que la tasa de administración del fármaco iguala la tasa de eliminación, manteniéndose concentraciones plasmáticas relativamente constantes y predecibles entre dosis.',ds:'Es cuando el medicamento en tu cuerpo ya se estabilizó: entra la misma cantidad que sale. Las concentraciones ya no suben ni bajan demasiado entre dosis.',an:'Es como llenar una bañera con el tapón puesto pero con el desagüe abierto: llega un momento en que entra la misma agua que sale y el nivel se mantiene constante.',ej:'Sertralina (t½≈26h): alcanza SS en ≈5 días. Fluoxetina (t½≈4 días): alcanza SS en ≈20 días. El SS determina cuándo el efecto clínico es estable y predecible.',clave:'SS se alcanza siempre en ≈5×t½. Es un concepto farmacocinético: NO es lo mismo que el efecto terapéutico, que puede tardar más.',ojo:'Aumentar la dosis NO acelera el tiempo para llegar al SS. Solo cambia la concentración en el plateau.'},
+  {c:'clinica',t:'Dosis de carga (loading dose)',dt:'Dosis inicial única alta administrada para alcanzar rápidamente la concentración terapéutica deseada sin tener que esperar las 5 vidas medias del steady state.',ds:'Una dosis grande inicial para llenar rápido el "depósito" del fármaco en el cuerpo y evitar esperar días o semanas para que haga efecto.',an:'Si quieres que la bañera llegue al nivel correcto ya, en lugar de esperar con el grifo normal, abres el grifo a tope al principio y luego lo bajas al nivel de mantenimiento.',ej:'Valproato IV en status epiléptico: bolo de 20–40 mg/kg para alcanzar niveles terapéuticos en minutos. Sin ella tardaría días.',clave:'Loading dose = Vd × concentración diana objetivo. El concepto es farmacocinéticamente lógico y matemáticamente calculable.',ojo:'Riesgo de toxicidad si la loading dose es excesiva, especialmente con IT estrecho como litio o valproato.'},
+  {c:'clinica',t:'Tolerancia',dt:'Reducción progresiva del efecto farmacológico con la administración repetida de la misma dosis, requiriendo dosis crecientes para obtener el mismo efecto. Puede ser farmacodinámica (downregulation de receptores) o farmacocinética (inducción enzimática).',ds:'El cuerpo se acostumbra al medicamento y necesitas cada vez más para el mismo efecto. Es como el café: el que lo toma todos los días necesita más tazas.',an:'El cuerpo "aprende" a defenderse del medicamento, reduciendo la cantidad de receptores o aumentando su degradación, como si pusiera escudos.',ej:'BZD: tolerancia al efecto hipnótico en 2–4 semanas. El mismo clonazepam que antes te hacía dormir, ya no lo hace.',clave:'Mecanismo: downregulation de receptores (farmacodinámica) o inducción enzimática como con carbamazepina (farmacocinética).',ojo:'Tolerancia no implica necesariamente dependencia, aunque frecuentemente coexisten en el uso crónico de BZD y opioides.'},
+  {c:'clinica',t:'Síndrome de discontinuación',dt:'Conjunto de síntomas físicos y psíquicos que aparecen al suspender bruscamente o reducir rápidamente un psicofármaco. No equivale al síndrome de abstinencia clásico (no hay comportamiento de búsqueda compulsiva del fármaco).',ds:'Cuando dejas de tomar ciertos medicamentos de golpe, tu cuerpo se "queja" porque se había adaptado a ellos. No es adicción, pero sí es un malestar real.',an:'Es como quitar de golpe los estabilizadores de una bicicleta en la que llevas tiempo: el cuerpo estaba ajustado y necesita tiempo para readaptarse.',ej:'ISRS: FINISH (Flu-like, Insomnia, Nausea, Imbalance, Sensory disturbances, Hyperarousal). Peor con paroxetina (t½ corta). Mínimo con fluoxetina (t½ larga).',clave:'Fluoxetina casi nunca produce discontinuación (t½ muy larga). Paroxetina: mayor riesgo (t½ corta y alta afinidad SERT).',ojo:''},
+  {c:'clinica',t:'Latencia de acción',dt:'Tiempo que transcurre entre alcanzar concentraciones plasmáticas terapéuticas y la aparición del efecto clínico observable. Es un fenómeno farmacodinámico, no farmacocinético.',ds:'El medicamento ya está en tu sangre en cantidad suficiente, pero el cerebro todavía no "nota" el efecto. El efecto tarda en aparecer aunque la pastilla ya esté bien absorbida.',an:'Es como encender la calefacción central: la energía llega de inmediato, pero la habitación tarda un rato en calentarse.',ej:'Los ISRS bloquean el SERT en cuestión de horas, pero el efecto antidepresivo clínico completo tarda 2–4 semanas. El litio tarda 7–14 días.',clave:'La latencia existe porque requiere neuroadaptación (ej: downregulation de autorreceptores somatodendríticos 5-HT1A, cambios en expresión génica). NO indica fracaso terapéutico.',ojo:'El paciente debe ser informado explícitamente de esta latencia para mantener la adherencia en las primeras semanas.'},
+  {c:'clinica',t:'Efecto rebote',dt:'Retorno de los síntomas originales (que motivaron el tratamiento) con una intensidad mayor que la que presentaba el paciente antes de iniciar el tratamiento, al suspender el fármaco.',ds:'Cuando dejas el medicamento, los síntomas vuelven más fuertes que antes de empezar el tratamiento. El cuerpo hace el efecto opuesto al del fármaco.',an:'Es como comprimir un resorte: cuando lo sueltas, salta con más fuerza que su posición original.',ej:'Insomnio de rebote con hipnóticos de acción corta (triazolam, zolpidem). Ansiedad de rebote con alprazolam de vida media corta.',clave:'Diferente del síndrome de discontinuación: el rebote es exacerbación del síntoma original, no síntomas nuevos.',ojo:''},
+  /* CYP450 */
+  {c:'cyp',t:'CYP3A4',dt:'Isoenzima del CYP450 más abundante en el hígado (~30-40% del metabolismo hepático total). También presente en intestino. Metaboliza la mayoría de los psicofármacos y fármacos en general.',ds:'La enzima "jefa" del hígado. Desintegra más del 30% de todos los medicamentos que tomamos.',an:'Imagina que CYP3A4 es el equipo de limpieza principal del hígado. Si este equipo trabaja demasiado rápido (inducción), elimina tu medicamento antes de que actúe. Si trabaja lento (inhibición), el medicamento se acumula.',ej:'Sustratos: alprazolam, midazolam, quetiapina, carbamazepina, haloperidol, aripiprazol, clonazepam, olanzapina.',clave:'Inhibidores potentes: ketoconazol, eritromicina, jugo de pomelo (inhibe CYP3A4 intestinal). Inductores: rifampicina, carbamazepina, hierba de San Juan.',ojo:'El jugo de pomelo inhibe CYP3A4 intestinal → aumenta biodisponibilidad de muchos psicofármacos. Importante preguntar al paciente.'},
+  {c:'cyp',t:'CYP2D6',dt:'Isoenzima del CYP450 con alta variabilidad genética (fenotipos: PM, IM, NM, UM). Metaboliza ~25% de los fármacos clínicamente usados. No tiene inductores de relevancia clínica establecida.',ds:'Una enzima con grandes diferencias entre personas según su genética. Algunos la tienen "extra-rápida" y otros "casi apagada".',an:'Es como tener trabajadores de diferente velocidad en la fábrica del hígado: algunos trabajan 4 veces más rápido que otros. Por eso la misma dosis produce efectos muy distintos en diferentes personas.',ej:'Sustratos: haloperidol, risperidona, fluoxetina, paroxetina, amitriptilina, atomoxetina, codeína, tramadol.',clave:'Fluoxetina y paroxetina son inhibidores potentes de CYP2D6 y también sustratos (se inhiben a sí mismas = autoinhibición).',ojo:'Codeína se convierte a morfina por CYP2D6. Metabolizadores ultrarrápidos: sobredosis de morfina. Metabolizadores lentos: sin analgesia.'},
+  {c:'cyp',t:'CYP2C19',dt:'Isoenzima del CYP450 con alta variabilidad étnica. ~15-20% de los asiáticos son PM (metabolizadores lentos) vs ~3-5% de los caucásicos. Relevante para varios ISRS y benzodiacepinas.',ds:'Otra enzima variable entre personas y especialmente entre razas. Los asiáticos tienen con mucha más frecuencia la versión "lenta" de esta enzima.',an:'Es la misma fábrica pero con un turno de noche diferente en distintos países: en Asia, muchos trabajadores de este turno trabajan a la mitad de velocidad.',ej:'Sustratos: diazepam, citalopram, escitalopram, imipramina. Inhibidores: omeprazol (¡muy común!), fluvoxamina, fluoxetina.',clave:'FDA limita citalopram a 20mg/día en metabolizadores lentos de CYP2C19 por riesgo de prolongación QTc.',ojo:''},
+  {c:'cyp',t:'CYP1A2',dt:'Isoenzima del CYP450 inducible por el humo del tabaco (hidrocarburos aromáticos policíclicos). Metaboliza clozapina, olanzapina y haloperidol, entre otros.',ds:'Una enzima que el humo del cigarro activa. Los fumadores la tienen "turbo" y procesan ciertos medicamentos mucho más rápido.',an:'Es como un horno que el tabaco enciende. Los fumadores tienen el horno siempre caliente, por eso necesitan más medicamento. Cuando dejan de fumar, el horno se apaga y el medicamento se acumula.',ej:'Fumador con clozapina: CYP1A2 muy inducido → niveles más bajos → posiblemente necesita más dosis. Al dejar de fumar: nivel sube 30-50% en semanas → toxicidad.',clave:'Al dejar de fumar, CYP1A2 se normaliza en 1-2 semanas → nivel de clozapina/olanzapina sube abruptamente.',ojo:'Si un paciente hospitalizado (no fuma) tomaba clozapina, revisar y reducir la dosis un 30-40% al ingreso.'},
+  {c:'cyp',t:'Inhibidor enzimático',dt:'Fármaco o sustancia que reduce la actividad de una isoenzima CYP450, aumentando la concentración plasmática de los fármacos sustratos de esa isoenzima y aumentando el riesgo de toxicidad.',ds:'Un medicamento que frena a las enzimas del hígado. Como consecuencia, otros medicamentos no se eliminan y sus niveles suben → pueden volverse tóxicos.',an:'Es como poner un obstáculo en la cinta transportadora de la fábrica: los productos (medicamentos) se acumulan porque no pueden seguir avanzando hacia la salida.',ej:'Fluoxetina inhibe CYP2D6 → ↑ niveles de risperidona, ATC, tramadol y tamoxifeno. La inhibición competitiva es inmediata.',clave:'Inhibición competitiva: efecto inmediato al agregar el inhibidor. Inhibición mecanismo-dependiente (irreversible): efecto que dura días hasta que se sintetizan nuevas enzimas.',ojo:''},
+  {c:'cyp',t:'Inductor enzimático',dt:'Fármaco o sustancia que aumenta la síntesis o actividad de isoenzimas CYP450, reduciendo las concentraciones plasmáticas de los fármacos sustratos de esas isoenzimas.',ds:'Un medicamento que le da "superpoderes" a las enzimas del hígado. Como resultado, otros medicamentos se eliminan más rápido y sus niveles bajan → pueden perder efecto.',an:'Es como contratar más trabajadores en la fábrica: los productos se procesan más rápido y salen antes. Resultado: queda menos medicamento en el cuerpo.',ej:'Carbamazepina induce CYP3A4 y CYP1A2 → reduce niveles de haloperidol, quetiapina, aripiprazol y lamotrigina.',clave:'El efecto inductivo tarda días a semanas en desarrollarse (requiere síntesis proteica nueva) y también tarda en revertirse al suspender el inductor.',ojo:''},
+  /* NEUROTRANSMISORES */
+  {c:'nt',t:'Dopamina',dt:'Catecolamina sintetizada desde tirosina (tirosina→L-DOPA→dopamina). Actúa en 4 vías principales. Implicada en recompensa, motivación, control motor, función cognitiva y regulación neuroendocrina.',ds:'El neurotransmisor del "placer y la motivación". Es el que te hace querer levantarte de la cama, sentir satisfacción y lo que falla en la depresión y en la esquizofrenia.',an:'La dopamina es como el "combustible de la motivación" del cerebro. Sin ella, el motor no arranca. Con demasiada en ciertas zonas, el motor se "embauca" y produce ideas delirantes.',ej:'Hiperdopaminergia mesolímbica → alucinaciones y delirios (blanco de los antipsicóticos). Hipodopaminergia mesocortical → síntomas negativos y cognitivos.',clave:'4 vías: mesolímbica (recompensa/síntomas positivos), mesocortical (cognición/síntomas negativos), nigroestriatal (motora), tuberoinfundibular (prolactina).',ojo:'Bloqueo D2 en vía nigroestriatal → parkinsonismo. En tuberoinfundibular → hiperprolactinemia (galactorrea, amenorrea, disfunción sexual).'},
+  {c:'nt',t:'Serotonina (5-HT)',dt:'Monoamina sintetizada desde triptófano. El 90-95% se produce en el intestino (células enterocromafines); solo el 5-10% en el SNC (núcleos del rafe). Regula ánimo, sueño, apetito, termorregulación, función sexual y dolor.',ds:'El neurotransmisor del "bienestar y el equilibrio". Cuando está bajo, aparece la depresión, ansiedad, TOC y problemas de sueño. La mayoría de los antidepresivos actúan aquí.',an:'La serotonina es como el termostato del humor. Cuando funciona bien, mantiene el estado de ánimo estable. Cuando falla, todo oscila demasiado.',ej:'Déficit crónico → depresión mayor, ansiedad generalizada, TOC, trastorno alimentario. Exceso agudo → síndrome serotoninérgico.',clave:'5-HT1A: autorreceptor somatodendrítico (su downregulation explica la latencia de 2-4 semanas de los ISRS). 5-HT2A: diana de antipsicóticos atípicos.',ojo:''},
+  {c:'nt',t:'GABA',dt:'Principal neurotransmisor inhibidor del SNC. GABA-A: receptor ionotrópico (canal de Cl⁻ → hiperpolarización neuronal). GABA-B: receptor metabotrópico acoplado a proteína G. Contrabalancee la excitación glutamatérgica.',ds:'El "freno" del cerebro. Sin GABA, el cerebro se dispara en convulsiones. Los ansiolíticos y los antiepilépticos lo potencian para calmar la actividad neuronal.',an:'GABA es como el pedal de freno del cerebro. Las benzodiacepinas son como hacer ese freno más eficiente: la misma presión genera más frenado.',ej:'Déficit funcional de GABA → ansiedad, insomnio, convulsiones. Las BZD (moduladores de GABA-A) reducen estos síntomas potenciando el GABA existente.',clave:'GABA-A es el receptor ionotrópico diana de BZD, barbitúricos, alcohol y anestésicos generales. Es el principal sistema inhibidor del SNC.',ojo:''},
+  {c:'nt',t:'Glutamato',dt:'Principal neurotransmisor excitador del SNC. Actúa sobre receptores ionotrópicos (NMDA, AMPA, kainato) y metabotrópicos (mGluR). El receptor NMDA requiere glutamato + glicina (co-agonista) y voltaje para activarse.',ds:'El "acelerador" del cerebro. Necesario para aprender y recordar, pero en exceso daña o mata neuronas. Nuevos antidepresivos como la ketamina actúan aquí.',an:'El glutamato es como el acelerador del auto: necesario para moverse, pero pisado a fondo en un muro es destructivo. La ketamina afloja un poco el acelerador → menos "tensión" neuronal → alivio depresivo rápido.',ej:'Ketamina (antagonista NMDA): efecto antidepresivo ultrarrápido (en horas vs semanas con ISRS). Aprobado para depresión resistente (esketamina intranasal).',clave:'Hipótesis glutamatérgica de esquizofrenia: hipofunción del receptor NMDA → síntomas psicóticos y cognitivos similares a la esquizofrenia.',ojo:'Hiperactividad glutamatérgica → excitotoxicidad (muerte neuronal) en ACV, epilepsia y fases avanzadas de Alzheimer.'},
+  /* INTERACCIONES */
+  {c:'interacc',t:'Interacción farmacocinética',dt:'Un fármaco altera la absorción, distribución, metabolismo o excreción de otro fármaco, modificando su concentración plasmática sin cambiar el mecanismo de acción directamente.',ds:'Un medicamento interfiere con la "logística" de otro: cómo se absorbe, distribuye, metaboliza o elimina. El resultado es que el segundo medicamento tiene más o menos cantidad en la sangre.',an:'Es como cuando un empleado llega tarde al trabajo (absorción reducida) porque otro empleado le bloqueó el paso. El resultado no es un problema de capacidades sino de logística.',ej:'Fluoxetina (inhibidor CYP2D6) + risperidona (sustrato CYP2D6) → niveles de risperidona hasta 2-3× mayores → mayor riesgo de EEP.',clave:'4 tipos: absorción (quelación con antiácidos), distribución (desplazamiento proteico), metabolismo (inhibición/inducción CYP), excreción renal (AINEs + litio).',ojo:''},
+  {c:'interacc',t:'Interacción farmacodinámica',dt:'Dos fármacos actúan sobre el mismo receptor, sistema fisiológico o vía de señalización, modificando el efecto final sin cambiar las concentraciones plasmáticas de ninguno.',ds:'Dos medicamentos hacen el mismo efecto o el efecto opuesto en el mismo sitio del cuerpo. Los niveles no cambian, pero el efecto final sí.',an:'Es como dos personas empujando la misma puerta: si empujan en el mismo sentido (sinergismo), la puerta se abre más. Si empujan en dirección opuesta (antagonismo), no se mueve.',ej:'BZD + alcohol: ambos activan el sistema GABA → depresión del SNC aditiva → sedación extrema, riesgo de apnea respiratoria y muerte.',clave:'Independiente de los niveles plasmáticos. Puede ser sinérgica (mayor efecto) o antagónica (menor efecto).',ojo:''},
+  {c:'interacc',t:'Síndrome serotoninérgico (mecanismo)',dt:'Toxicidad farmacodinámica por exceso de serotonina sináptica, producida por combinaciones de fármacos que aumentan la serotonina por distintos mecanismos simultáneamente.',ds:'Cuando mezclas muchos medicamentos que suben la serotonina al mismo tiempo, el cerebro "se inunda" de serotonina y produce una reacción peligrosa.',an:'Es como subir el volumen de todos los parlantes al mismo tiempo: no solo es demasiado fuerte, puede dañar el equipo (las neuronas).',ej:'ISRS + tramadol (↑ 5-HT y κ opioid) + IMAO (inhibe degradación) = riesgo alto. ISRS + triptanes (agonistas 5-HT1B/1D) = riesgo moderado.',clave:'Triada: (1) neuromuscular: clonus, hiperreflexia, mioclonías; (2) autonómica: diaforesis, taquicardia, hipertermia; (3) mental: agitación, confusión.',ojo:'IMAO + ISRS = contraindicación absoluta. Washout: ≥2 semanas IMAO→ISRS. ≥5 semanas si venía de fluoxetina → IMAO (por t½ larga).'},
+  /* TOXICIDAD */
+  {c:'toxicidad',t:'Síndrome neuroléptico maligno (SNM)',dt:'Reacción adversa grave e idiosincrásica a antipsicóticos. Tetrada diagnóstica: (1) rigidez muscular severa, (2) hipertermia (>38°C), (3) inestabilidad autonómica, (4) alteración del estado mental. Mortalidad ~10% sin tratamiento.',ds:'Una reacción rara pero muy peligrosa a los antipsicóticos: el paciente se pone muy rígido, con fiebre alta y confuso. Hay que hospitalizar de urgencia.',an:'El cerebro entra en un "modo de emergencia" extremo. Es como si el sistema del cuerpo entero se "recalentara" y se bloqueara al mismo tiempo.',ej:'Más frecuente con antipsicóticos típicos de alta potencia (haloperidol, flufenazina). Puede ocurrir días a semanas tras inicio o aumento de dosis.',clave:'Tratamiento: suspender antipsicótico inmediatamente + bromocriptina (agonista D2) + dantroleno (relajante muscular) + soporte en UCI.',ojo:'CK muy elevada + mioglobinuria → fallo renal agudo. Diferenciar del síndrome serotoninérgico: SNM tiene rigidez severa, inicio más lento, no clonus.'},
+  {c:'toxicidad',t:'Agranulocitosis por clozapina',dt:'Reducción grave e idiosincrásica del recuento de granulocitos (neutrófilos <500/μL). Riesgo acumulado ~1-2% con clozapina. Potencialmente fatal si no se detecta a tiempo mediante monitoreo hematológico obligatorio.',ds:'La clozapina puede destruir los glóbulos blancos que nos defienden de infecciones. Si no se controla con análisis regulares, puede ser mortal.',an:'Es como si el medicamento le ordenara al sistema inmune que se haga huelga. Sin glóbulos blancos, cualquier infección puede ser devastadora.',ej:'Protocolo REMS: hemograma cada semana las primeras 18 semanas, cada 2 semanas hasta 1 año, luego mensual. Neuropsiquiatría y hematología coordinados.',clave:'Si neutrófilos <1000/μL: suspender clozapina inmediatamente y no reiniciar jamás en ese paciente. Carbamazepina también puede causar agranulocitosis.',ojo:'Síntomas de alarma: fiebre, dolor de garganta, úlceras orales en un paciente con clozapina → hemograma urgente.'},
+  {c:'toxicidad',t:'Prolongación del intervalo QT',dt:'Alargamiento del intervalo QTc en ECG (>450ms hombre / >470ms mujer) que refleja repolarización ventricular prolongada y predispone a la arritmia torsades de pointes y potencialmente a fibrilación ventricular y muerte súbita.',ds:'Algunos psicofármacos retrasan el "reset" eléctrico del corazón entre latidos. Si ese tiempo se prolonga demasiado, puede generarse una arritmia peligrosa.',an:'El QT es el tiempo que tarda el corazón en "recargarse" entre latido y latido. Si se alarga demasiado (como si el reinicio de un ordenador tardara el doble), puede colgarse de forma peligrosa.',ej:'Mayor riesgo: ziprasidona, tioridazina, pimozida, citalopram (a dosis >40mg). También ATC en sobredosis.',clave:'Factores de riesgo combinados: hipopotasemia, hipomagnesemia, cardiopatía previa, QTc basal prolongado, co-administración de otros prolongadores.',ojo:'Combinaciones de alto riesgo: antipsicótico + metadona + macrólido (azitromicina) o fluoroquinolona (ciprofloxacino).'},
+  /* FORMAS */
+  {c:'formas',t:'Liberación prolongada (LP/XR/ER)',dt:'Formulaciones farmacéuticas diseñadas para liberar el principio activo de manera lenta y sostenida a lo largo del tiempo, manteniendo concentraciones plasmáticas más estables y permitiendo dosificación menos frecuente (generalmente 1 vez al día).',ds:'Son pastillas diseñadas para liberar el medicamento poco a poco durante el día, evitando picos y valles bruscos de concentración en la sangre.',an:'Es como comer pan en lugar de azúcar: la energía (el fármaco) se libera despacio y de forma sostenida, en lugar de un pico brusco y una caída rápida.',ej:'Venlafaxina XR vs IR: menor pico de concentración → menos náuseas y menos fluctuaciones del ánimo intradía, mejor tolerancia. Una sola dosis diaria.',clave:'Ventajas: mejor adherencia, menos efectos adversos por pico, concentraciones más estables. Nunca triturar ni abrir cápsulas LP.',ojo:'No partir ni triturar comprimidos LP: la matriz de liberación se destruye y se libera toda la dosis de golpe → riesgo de toxicidad aguda.'},
+  {c:'formas',t:'Formulaciones depot (LAI)',dt:'Inyectables de acción prolongada (Long-Acting Injectables). El principio activo es esterificado (ej: palmitatato, decanoato) o encapsulado en microesferas, creando un depósito intramuscular o subcutáneo que libera el fármaco durante semanas o meses.',ds:'Son inyecciones que duran semanas o meses. Se ponen una vez y liberan el medicamento poco a poco. Ideales para personas con dificultad para tomar pastillas diariamente.',an:'Es como una pastilla lenta enterrada en músculo: el cuerpo la va "digiriendo" durante semanas, sin que el paciente tenga que recordar tomar nada.',ej:'Risperidona LAI (cada 2 semanas), paliperidona palmitato (mensual → trimestral), aripiprazol LAI (mensual). Reducen recaídas en esquizofrenia.',clave:'Principal ventaja: adherencia garantizada y monitoreable. Elimina la incertidumbre del "¿tomó el medicamento?".',ojo:'Si hay reacción adversa grave (ej: SNM), no se puede retirar el fármaco rápidamente — el depósito continúa liberando durante semanas.'},
+  /* POBLACIONES */
+  {c:'poblaciones',t:'Embarazo y psicofármacos',dt:'Evaluación del riesgo fetal del fármaco versus el riesgo de no tratar la enfermedad mental materna. El sistema PLLR de la FDA (2015) reemplazó las categorías A/B/C/D/X con información más detallada y contextual.',ds:'Tratar o no tratar durante el embarazo: siempre es una decisión de balance. No tratar una depresión severa también tiene riesgos reales para el bebé.',an:'Es como decidir entre dos tipos de lluvia: una fuerte (la enfermedad sin tratar) y una moderada (el riesgo del medicamento). Hay que elegir la que menos daña.',ej:'Valproato: teratógeno mayor (espina bífida 1-2%, malformaciones cardíacas, ↓ CI postnatal). Evitar en mujeres fértiles. ISRS en 3er trimestre: síndrome de adaptación neonatal.',clave:'El riesgo de NO tratar una depresión/psicosis severa incluye: bajo peso al nacer, parto prematuro, estrés fetal crónico. No tratar no es la opción "segura" automática.',ojo:'Litio: riesgo de anomalía de Ebstein ~0.05-0.1% (vs 0.005% basal). Mucho menor de lo que se pensaba, pero requiere ecocardiografía fetal.'},
+  {c:'poblaciones',t:'Geriatría — principios',dt:'En ancianos, los cambios farmacocinéticos (↓ filtración renal, ↓ metabolismo hepático, ↓ albúmina, ↑ grasa corporal, ↓ agua corporal) y farmacodinámicos (mayor sensibilidad del SNC) alteran profundamente la respuesta a los psicofármacos.',ds:'Los ancianos necesitan menos dosis porque su cuerpo procesa los medicamentos más lento y su cerebro es más sensible a los efectos.',an:'Es como un motor viejo: necesita combustible de mejor calidad y en menos cantidad, porque no puede procesar tan bien el combustible normal.',ej:'BZD en mayores: criterios Beers (AGS) desaconsejan su uso crónico por ↑ riesgo de caídas, fracturas, deterioro cognitivo y paradójicamente más agitación.',clave:'"Start low, go slow": iniciar con 25-50% de la dosis del adulto joven. Evitar fármacos con carga anticolinérgica alta (confusión, retención urinaria, estreñimiento).',ojo:''},
+  {c:'poblaciones',t:'Insuficiencia hepática',dt:'Reduce el metabolismo de fármacos con alto metabolismo hepático (fases I y II). Reduce la síntesis de albúmina → ↑ fracción libre. Puede alterar la perfusión hepática (↓ extracción de fármacos de alto clearance).',ds:'Si el hígado no funciona bien, los medicamentos no se procesan y se acumulan en el cuerpo. Hay que usar dosis menores o elegir otros medicamentos.',an:'Es como una depuradora de agua averiada: los residuos (medicamentos) se acumulan porque no se procesan a la velocidad normal.',ej:'Diazepam en cirrosis: t½ pasa de 36h a >100h → riesgo de acumulación grave. Alternativa: lorazepam u oxazepam (glucuronidación más preservada en cirrosis).',clave:'Escala Child-Pugh orienta el grado de disfunción. Litio y gabapentina son más seguros (no dependen de CYP hepático).',ojo:''},
+  /* TDM */
+  {c:'tdm',t:'TDM — Monitoreo terapéutico',dt:'Medición sistemática y periódica de concentraciones plasmáticas del fármaco para optimizar la eficacia terapéutica, minimizar la toxicidad y asegurar la adherencia al tratamiento, especialmente en fármacos con índice terapéutico estrecho.',ds:'Análisis de sangre para medir cuánto medicamento tienes exactamente en la sangre y así ajustar la dosis con precisión.',an:'Es como el control de crucero de un auto: en lugar de adivinar la velocidad, mides exactamente y ajustas. Especialmente importante en autopistas peligrosas (IT estrecho).',ej:'Litio: medir nivel a las 12h exactas de la última dosis. Clozapina: medir en valle, correlacionar con respuesta clínica y efectos adversos.',clave:'AGNP (Asociación para la Neuropsicofarmacología) publica consenso actualizado con niveles de evidencia para TDM de cada psicofármaco (nivel 1 = obligatorio).',ojo:''},
+  {c:'tdm',t:'Litio — TDM y toxicidad',dt:'Mantenimiento: 0.6-0.8 mEq/L. Fase aguda: 0.8-1.2 mEq/L. Tóxico: >1.5 mEq/L. Peligroso: >2.0 mEq/L. Letal: >2.5-3.0 mEq/L. Medir siempre en valle exactamente a las 12h post-dosis.',ds:'El litio tiene un rango muy estrecho entre la dosis útil y la dosis tóxica. Un pequeño cambio en la dieta o la hidratación puede llevarlo a niveles peligrosos.',an:'El litio es como cocinar con una sartén caliente en el límite: un segundo más y se quema. Hay que controlar la temperatura (el nivel) constantemente.',ej:'Toxicidad leve (1.5-2.0): temblor grueso, confusión, náuseas, diarrea. Toxicidad severa (>2.5): convulsiones, arritmias, fallo renal, coma.',clave:'AINEs, diuréticos tiazídicos y deshidratación reducen la excreción renal de litio → niveles tóxicos. Evitar estas combinaciones.',ojo:''},
+  {c:'tdm',t:'Clozapina — TDM',dt:'Rango terapéutico sugerido: 350-600 ng/mL en valle. Niveles >600 ng/mL se asocian a mayor riesgo de convulsiones. Niveles <250 ng/mL se asocian frecuentemente a falta de respuesta.',ds:'La clozapina necesita estar en un rango específico de concentración para funcionar sin producir convulsiones. El TDM ayuda a encontrar ese punto óptimo para cada paciente.',an:'Es como afinar una guitarra: muy poca tensión (nivel bajo) → no suena bien (sin efecto). Demasiada tensión (nivel alto) → se rompe la cuerda (convulsiones).',ej:'Paciente con mala respuesta a clozapina: medir nivel antes de cambiar fármaco. Puede ser que el paciente fume (CYP1A2 inducido) y tenga niveles subterapeúticos.',clave:'Fumar induce CYP1A2 → niveles más bajos. Al dejar de fumar o al hospitalizar a un fumador: nivel sube 30-50% en 1-2 semanas → riesgo de toxicidad.',ojo:''},
+  /* CLASES */
+  {c:'clases',t:'ISRS (Inhibidores Selectivos de Recaptación de Serotonina)',dt:'Fármacos que bloquean selectivamente el transportador de serotonina (SERT), impidiendo la recaptación de serotonina desde la sinapsis hacia la neurona presináptica, aumentando la serotonina disponible en la hendidura sináptica.',ds:'Impiden que la serotonina "vuelva a la neurona" después de usarse, manteniéndola más tiempo en la sinapsis para hacer su efecto. Son el antidepresivo más usado en el mundo.',an:'La serotonina es como un taxi: normalmente, después de llevar a un pasajero, el taxi vuelve al garaje (recaptación). El ISRS es como bloquear la puerta del garaje: el taxi tiene que dar más vueltas (más serotonina en la sinapsis).',ej:'Fluoxetina (t½ larga, ideal si hay dudas de adherencia), sertralina (menos interacciones CYP, primera línea en embarazo), escitalopram (mayor selectividad).',clave:'Inicio de efecto clínico: 2-4 semanas. Todos aumentan el riesgo de síndrome serotoninérgico con IMAO, tramadol y triptanes.',ojo:''},
+  {c:'clases',t:'Antipsicóticos atípicos (2ª gen)',dt:'Antagonistas de receptores D2 y 5-HT2A (y generalmente múltiples otros receptores). Menor riesgo de efectos extrapiramidales y discinesia tardía vs típicos. Mayor riesgo metabólico.',ds:'Medicamentos para la psicosis que actúan en varios receptores a la vez. Son más tolerables en cuanto a los temblores y rigidez, pero pueden engordar y subir el azúcar.',an:'Los atípicos son como una llave maestra: abren (o bloquean) varias cerraduras distintas. Más versátiles, pero con efectos secundarios diferentes (metabólicos).',ej:'Clozapina (única opción en esquizofrenia resistente, con monitoreo obligatorio de sangre), risperidona, olanzapina, quetiapina, aripiprazol, ziprasidona.',clave:'Síndrome metabólico mayor con olanzapina y clozapina. Monitorear: glucosa en ayunas, lípidos, peso e IMC al inicio y periódicamente.',ojo:''},
+  {c:'clases',t:'Estabilizadores del ánimo',dt:'Fármacos que reducen la frecuencia, duración e intensidad de los episodios maníacos y depresivos en el trastorno bipolar. Incluyen litio, anticonvulsivantes (valproato, lamotrigina, carbamazepina) y algunos antipsicóticos atípicos.',ds:'Medicamentos que "estabilizan" el ánimo en el trastorno bipolar, evitando que suba demasiado (manía) ni que baje demasiado (depresión).',an:'Son como el amortiguador de un auto: no evitan las curvas de la ruta (los altibajos de la vida), pero amortiguan los baches más grandes y peligrosos.',ej:'Litio: mejor evidencia en manía y prevención de recaídas, única evidencia sólida de reducción de suicidio en bipolar. Lamotrigina: mejor para la fase depresiva.',clave:'Litio tiene evidencia antisuicida única. Valproato: eficaz en manía aguda y cicladores rápidos. Lamotrigina: ineficaz en manía, eficaz en depresión bipolar.',ojo:''},
+  {c:'clases',t:'Benzodiacepinas (BZD)',dt:'Moduladores alostéricos positivos del receptor GABA-A. Aumentan la frecuencia de apertura del canal de cloro (Cl⁻) en presencia de GABA, produciendo hiperpolarización neuronal. Propiedades: ansiolíticas, hipnóticas, anticonvulsivantes y relajantes musculares.',ds:'Medicamentos que potencian el "freno" del cerebro (GABA), reduciendo la ansiedad, ayudando a dormir y controlando convulsiones.',an:'Las BZD son como añadir más líquido de frenos: el mismo pedal frena mucho más. Problema: si las usas mucho, el sistema se adapta y necesita cada vez más (tolerancia).',ej:'Larga t½: diazepam (ansiedad), clonazepam (epilepsia, pánico). Corta t½: lorazepam (urgencias), oxazepam (seguro en IH), midazolam (procedimientos).',clave:'Riesgo de dependencia física con uso >4 semanas. Nunca suspender abruptamente (riesgo de convulsiones). Tapering gradual obligatorio.',ojo:''},
+  /* GENÓMICA */
+  {c:'genetica',t:'Farmacogenómica en psiquiatría',dt:'Estudio de cómo las variaciones genéticas individuales (polimorfismos de nucleótido único, variaciones en número de copias) afectan la respuesta a los psicofármacos, permitiendo optimizar la selección y la dosis del fármaco antes de iniciar el tratamiento.',ds:'Analizar los genes del paciente para saber qué medicamento le va a funcionar mejor y a qué dosis, antes de tener que "adivinar y equivocarse".',an:'Es como tener el manual del fabricante específico para ese motor (ese paciente). En lugar de probar aceites a ver cuál funciona mejor, ya sabes exactamente cuál y en qué cantidad.',ej:'Test farmacogenómico antes de iniciar antidepresivos: evita ensayos fallidos, reduce tiempo a remisión y minimiza efectos adversos prevenibles.',clave:'Aplicaciones: seleccionar fármaco (¿cuál metaboliza bien este paciente?), ajustar dosis (PM necesita menos; UM necesita más) y predecir toxicidad.',ojo:''},
+  {c:'genetica',t:'Metabolizador lento (PM) y ultrarrápido (UM)',dt:'PM (Poor Metabolizer): fenotipo con actividad enzimática reducida o ausente → acumulación del sustrato, posible toxicidad a dosis estándar. UM (Ultra-rapid Metabolizer): fenotipo con actividad enzimática muy aumentada (generalmente duplicación génica) → infraterapéutico a dosis estándar.',ds:'PM: el hígado de este paciente procesa muy lento el medicamento → se acumula → toxicidad a dosis normales. UM: lo procesa tan rápido que no le hace efecto.',an:'PM es como un trabajador muy lento: los pedidos (fármacos) se acumulan en la fila. UM es como un trabajador hiper-rápido: despacha todo antes de que llegue a la ventana del receptor.',ej:'CYP2D6 PM + codeína → poca conversión a morfina → sin analgesia. CYP2D6 UM + codeína → exceso de morfina → sobredosis (especialmente peligroso en neonatos lactantes).',clave:'~5-10% de caucásicos son PM para CYP2D6. ~15-20% de asiáticos son PM para CYP2C19. Impacto clínico mayor con fármacos de IT estrecho.',ojo:'CYP2D6 UM puede parecer "resistente" al tratamiento antidepresivo porque metaboliza el fármaco tan rápido que nunca alcanza niveles terapéuticos.'}
+];
+
+/* ─── GAME QUESTIONS ─── */
+const QBANK=[
+  {q:'Un paciente toma clonazepam. ¿Cuál es su mecanismo de acción correcto?',opts:['Agonista directo del receptor GABA-A','Modulador alostérico positivo del receptor GABA-A','Antagonista del receptor NMDA','Inhibidor de recaptación de GABA'],ans:1,exp:'Las benzodiacepinas como el clonazepam son moduladores alostéricos positivos del GABA-A: potencian la acción del GABA endógeno aumentando la frecuencia de apertura del canal de Cl⁻. No activan el receptor solos.'},
+  {q:'La fluoxetina tiene una vida media de ~4 días. ¿En cuántos días aproximadamente alcanza el steady state?',opts:['4 días','8 días','20 días','40 días'],ans:2,exp:'El steady state siempre se alcanza en ~5 vidas medias. Fluoxetina: 5 × 4 días = ~20 días. Esto explica por qué el efecto terapéutico y la estabilidad clínica tardan semanas en establecerse.'},
+  {q:'¿Qué ocurre farmacocinéticamente cuando combinas fluoxetina con risperidona?',opts:['Interacción farmacodinámica por ambas actuar en D2','Fluoxetina inhibe CYP2D6 → aumenta niveles de risperidona','Risperidona induce el metabolismo de fluoxetina','No hay interacción relevante'],ans:1,exp:'Fluoxetina es un inhibidor potente de CYP2D6, que es la principal enzima que metaboliza la risperidona. La inhibición de CYP2D6 puede elevar los niveles de risperidona 2-3×, aumentando el riesgo de efectos extrapiramidales.'},
+  {q:'Un paciente con esquizofrenia fuma 20 cigarrillos/día. ¿Qué sucede con los niveles de clozapina?',opts:['Suben porque la nicotina inhibe CYP3A4','Bajan porque el tabaco induce CYP1A2','No cambian, la clozapina no se metaboliza por CYP','Suben porque la nicotina es agonista D2'],ans:1,exp:'El humo del tabaco (no la nicotina en sí) contiene hidrocarburos aromáticos policíclicos que inducen CYP1A2. La clozapina es metabolizada principalmente por CYP1A2, por lo que en fumadores los niveles son significativamente más bajos.'},
+  {q:'¿Cuál es la diferencia fundamental entre un agonista total y un agonista parcial?',opts:['El agonista parcial tiene mayor potencia (menor EC50)','El agonista parcial tiene menor eficacia intrínseca (no alcanza el Emax completo)','El agonista parcial actúa en receptores distintos','El agonista parcial se usa solo en urgencias'],ans:1,exp:'La diferencia clave es la eficacia intrínseca: el agonista total la tiene = 1 (alcanza el Emax completo), el agonista parcial tiene eficacia intrínseca entre 0 y 1. Tiene un efecto techo que no supera aunque se aumente la dosis.'},
+  {q:'¿Qué significa que un fármaco tenga un "índice terapéutico estrecho"?',opts:['Que solo sirve para terapias específicas','Que la diferencia entre la dosis terapéutica y la tóxica es pequeña','Que requiere vía intravenosa exclusivamente','Que tiene muchos efectos secundarios inevitables'],ans:1,exp:'IT estrecho significa que hay poca diferencia entre la dosis que produce efecto terapéutico y la que produce toxicidad. Requiere monitoreo de niveles (TDM) y ajustes cuidadosos. Ejemplos: litio (0.6-1.2 mEq/L terapéutico, >1.5 tóxico).'},
+  {q:'El aripiprazol es agonista parcial D2. En un paciente con exceso de dopamina, ¿cómo se comporta?',opts:['Como agonista (aumenta el efecto dopaminérgico)','Como antagonista funcional (compite con la dopamina endógena excesiva)','No actúa en presencia de dopamina alta','Aumenta la síntesis de dopamina'],ans:1,exp:'El agonista parcial tiene comportamiento dual: cuando hay exceso de dopamina endógena, el aripiprazol compite y actúa como antagonista funcional (ocupa el receptor con menor eficacia). Cuando hay déficit, actúa como agonista. Por eso se llama "estabilizador dopaminérgico".'},
+  {q:'¿Qué ocurre a las 12h exactas de la última dosis de litio?',opts:['Se alcanza el pico máximo (Cmax)','Se mide el nivel valle (trough) para TDM','El litio se elimina completamente','Se alcanza el steady state'],ans:1,exp:'El nivel de litio para TDM se mide siempre a las 12 horas exactas de la última dosis (nivel valle o trough). Este momento estándar permite comparar niveles entre pacientes y con los rangos de referencia. Nivel terapéutico de mantenimiento: 0.6-0.8 mEq/L.'},
+  {q:'¿Cuál es la vía de eliminación del litio?',opts:['Metabolismo hepático por CYP3A4','Excreción biliar principalmente','Excreción renal casi exclusiva (>95%), sin metabolismo hepático','Excreción pulmonar'],ans:2,exp:'El litio se elimina casi exclusivamente por el riñón (>95%), sin metabolismo hepático significativo. Por eso la insuficiencia renal, la deshidratación y los AINEs (que reducen el filtrado glomerular y aumentan la reabsorción tubular) elevan los niveles plasmáticos de litio hasta niveles tóxicos.'},
+  {q:'¿Qué síntoma es más específico para diagnosticar un síndrome serotoninérgico según los criterios de Hunter?',opts:['Fiebre alta (>40°C)','Taquicardia sinusal','Clonus (inducible, espontáneo u ocular)','Diaforesis profusa'],ans:2,exp:'Según los criterios de Hunter, el hallazgo más específico y sensible para el síndrome serotoninérgico es el clonus, especialmente el clonus inducible (al elongar el pie), el clonus espontáneo del tobillo o el clonus ocular. La hipertermia y la taquicardia también están presentes pero son menos específicas.'},
+  {q:'¿Por qué la paroxetina causa más síndrome de discontinuación que la fluoxetina?',opts:['Porque la paroxetina tiene t½ más larga','Porque la paroxetina tiene t½ más corta y mayor afinidad por el SERT','Porque la paroxetina inhibe más el CYP3A4','Porque la paroxetina es más potente en D2'],ans:1,exp:'La paroxetina tiene una t½ muy corta (~17-22h) y la mayor afinidad por el SERT de todos los ISRS. Al suspenderla, los niveles caen rápidamente → el SERT queda de repente sin bloquear → oscilaciones bruscas de serotonina → síndrome FINISH severo. La fluoxetina (t½ ~4-16 días incluyendo norfluoxetina) hace una "retirada gradual" natural.'},
+  {q:'¿Cuánto tiempo tarda en desarrollarse el efecto inductor de la carbamazepina sobre el CYP?',opts:['Minutos (efecto inmediato)','Horas (1-6h)','Días a semanas (requiere síntesis proteica nueva)','Meses (requiere cambios genómicos)'],ans:2,exp:'La inducción enzimática requiere que el inductor aumente la transcripción génica y síntesis de nuevas proteínas enzimáticas. Esto tarda días a semanas. A diferencia, la inhibición enzimática puede ser inmediata. Al suspender el inductor, el efecto también tarda días a semanas en revertirse.'},
+  {q:'¿Cuál de los siguientes es el principal receptor cuyo bloqueo causa aumento de peso y sedación en los antipsicóticos atípicos?',opts:['D2 (dopamina)','5-HT2A (serotonina)','H1 (histamina)','α1 (noradrenalina)'],ans:2,exp:'El bloqueo de los receptores H1 histaminérgicos centrales es el principal mecanismo de sedación y aumento de peso en los antipsicóticos atípicos. Olanzapina y clozapina tienen la mayor afinidad por H1, lo que explica su perfil sedante y metabólico. El bloqueo de 5-HT2C también contribuye al aumento de peso.'},
+  {q:'Un paciente hospitalizado que tomaba clozapina en casa dejó de fumar. ¿Qué esperas que pase con los niveles de clozapina?',opts:['Bajarán porque está más hidratado en el hospital','Subirán un 30-50% en 1-2 semanas porque CYP1A2 se normaliza','Permanecerán iguales porque la clozapina no se metaboliza por CYP1A2','Bajarán porque el hospital tiene proteínas más altas'],ans:1,exp:'El tabaco induce CYP1A2 (principal enzima de la clozapina). Al dejar de fumar al ingresar al hospital, CYP1A2 se normaliza en 1-2 semanas → la clozapina ya no se metaboliza tan rápido → niveles suben 30-50% → riesgo de toxicidad (sedación excesiva, convulsiones). Hay que reducir la dosis proactivamente.'},
+  {q:'¿Qué efecto tiene la hipoalbuminemia en un paciente que toma valproato?',opts:['Reduce la eficacia del valproato por menor absorción','Aumenta la fracción libre del valproato → riesgo de toxicidad','Reduce la vida media del valproato significativamente','No tiene efecto significativo sobre el valproato'],ans:1,exp:'El valproato tiene una unión a proteínas plasmáticas del 90-95%. En hipoalbuminemia, la fracción libre (activa y tóxica) aumenta significativamente aunque el nivel total medido parezca "normal" o "bajo". Por eso en pacientes desnutridos o con insuficiencia hepática se deben medir los niveles libres de valproato.'}
+];
+
+let activeCat='adme',searchQ='',activeView='dict',quizState={};
+let hlTabState={};
+
+/* ─── BUILD ─── */
+function buildSidebar(){
+  const nav=document.getElementById('sideNav');
+  let h=`<div class="side-lbl">Diccionario</div>`;
+  Object.entries(CAT).forEach(([k,v])=>{
+    const n=DATA.filter(d=>d.c===k).length;
+    h+=`<button class="sb ${k===activeCat&&activeView==='dict'?'on':''}" onclick="goCat('${k}')">
+      <div class="si" style="background:${v.l}">${v.i}</div>
+      <span class="sn">${v.n}</span>
+      <span class="sp" id="sp-${k}">${n}</span>
+    </button>`;
+  });
+  h+=`<div class="sdiv"></div>
+  <div class="side-lbl">Actividades</div>
+  <button class="sb ${activeView==='game'?'on':''}" onclick="goView('game')" id="sbgame">
+    <div class="si" style="background:#fef3e0">🎮</div>
+    <span class="sn">Juego de conceptos</span>
+  </button>
+  <button class="sb ${activeView==='hl'?'on':''}" onclick="goView('hl')" id="sbhl">
+    <div class="si" style="background:#e8f7f0">⏱</div>
+    <span class="sn">Ejercicios vida media</span>
+  </button>`;
+  nav.innerHTML=h;
+}
+
+function goCat(k){
+  activeCat=k; activeView='dict';
+  document.getElementById('srch').value=''; searchQ='';
+  buildSidebar(); renderMain();
+}
+function goView(v){
+  activeView=v; searchQ='';
+  document.getElementById('srch').value='';
+  buildSidebar(); renderMain();
+}
+function doSearch(){
+  searchQ=document.getElementById('srch').value.trim().toLowerCase();
+  if(searchQ){activeView='search';}
+  else{activeView='dict';}
+  buildSidebar(); renderMain();
+}
+
+/* ─── RENDER MAIN ─── */
+function renderMain(){
+  const m=document.getElementById('mainArea');
+  if(activeView==='game'){m.innerHTML=renderGame();initGame();return;}
+  if(activeView==='hl'){m.innerHTML=renderHL();return;}
+  // dict / search
+  let items, isSearch=false;
+  if(searchQ){
+    isSearch=true;
+    items=DATA.filter(d=>
+      d.t.toLowerCase().includes(searchQ)||d.dt.toLowerCase().includes(searchQ)||
+      d.ds.toLowerCase().includes(searchQ)||(d.ej&&d.ej.toLowerCase().includes(searchQ))||
+      (d.clave&&d.clave.toLowerCase().includes(searchQ))
+    );
+  } else {
+    items=DATA.filter(d=>d.c===activeCat);
+  }
+  const cat=CAT[activeCat]||{};
+  let h='';
+  if(isSearch){
+    h+=`<div class="sh"><div><div class="sh-tag">Búsqueda</div><div class="sh-name">Resultados para "${searchQ}"</div></div><span class="sh-badge">${items.length} término${items.length!==1?'s':''}</span></div>`;
+  } else {
+    h+=`<div class="sh"><div><div class="sh-tag" style="color:${cat.c}">${cat.i} ${cat.n}</div><div class="sh-name">${cat.f}</div><div class="sh-desc">${cat.d}</div></div><span class="sh-badge">${items.length} término${items.length!==1?'s':''}</span></div>`;
+  }
+  if(!items.length){
+    h+=`<div style="text-align:center;padding:60px 0;color:var(--ink3)"><div style="font-family:var(--fs);font-size:22px;margin-bottom:8px;color:var(--ink2)">Sin resultados</div><p>Intenta con otro término.</p></div>`;
+  } else {
+    h+=`<div class="elist">`;
+    items.forEach((d,i)=>{
+      const c=CAT[d.c]||cat;
+      const id=d.c+'_'+i;
+      const snip=d.dt.length>80?d.dt.substring(0,80)+'…':d.dt;
+      h+=`<div class="entry" id="e-${id}" onclick="toggleEntry('${id}')">
+        <div class="eh">
+          <div class="ecolor" style="background:${c.c}"></div>
+          <div class="emain"><div class="eterm">${hl(d.t)}</div><div class="esnip">${hl(snip)}</div></div>
+          <span class="etag" style="background:${c.l};color:${c.c}">${c.n}</span>
+          <span class="echev">▼</span>
+        </div>
+        <div class="ebody">
+          <div class="def-tabs">
+            <button class="dt on" id="tab-tec-${id}" onclick="event.stopPropagation();switchTab('${id}','tec')">Técnico</button>
+            <button class="dt" id="tab-sim-${id}" onclick="event.stopPropagation();switchTab('${id}','sim')">Lenguaje simple</button>
+          </div>
+          <div class="def-panel" id="panel-tec-${id}"><p class="def-tecnica">${hl(d.dt)}</p></div>
+          <div class="def-panel hidden" id="panel-sim-${id}">
+            <p class="def-simple">${hl(d.ds)}${d.an?`<span class="analogy">💡 <strong>Analogía:</strong> ${hl(d.an)}</span>`:''}
+            </p>
+          </div>
+          <div class="info-chips">
+            ${d.ej?`<div class="chip"><span class="chip-lbl">Ejemplo</span><span>${hl(d.ej)}</span></div>`:''}
+            ${d.clave?`<div class="chip"><span class="chip-lbl">Clave</span><span>${hl(d.clave)}</span></div>`:''}
+            ${d.ojo?`<div class="chip warn"><span class="chip-lbl">⚠ Ojo</span><span>${hl(d.ojo)}</span></div>`:''}
+          </div>
+        </div>
+      </div>`;
+    });
+    h+=`</div>`;
+  }
+  m.innerHTML=h;
+}
+
+function hl(text){
+  if(!searchQ||!text)return text||'';
+  const re=new RegExp('('+searchQ.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return text.replace(re,'<mark>$1</mark>');
+}
+
+function toggleEntry(id){
+  const el=document.getElementById('e-'+id);
+  if(el)el.classList.toggle('open');
+}
+function switchTab(id,tab){
+  document.getElementById('tab-tec-'+id).classList.toggle('on',tab==='tec');
+  document.getElementById('tab-sim-'+id).classList.toggle('on',tab==='sim');
+  document.getElementById('panel-tec-'+id).classList.toggle('hidden',tab!=='tec');
+  document.getElementById('panel-sim-'+id).classList.toggle('hidden',tab!=='sim');
+}
+
+/* ─── GAME ─── */
+function renderGame(){
+  return `<div class="game-wrap">
+    <div class="game-header">
+      <div class="game-title">🎮 Juego de Conceptos</div>
+      <div class="game-sub">Pon a prueba lo que sabes. 15 preguntas con explicación detallada.</div>
+    </div>
+    <div class="score-bar">
+      <div class="score-card"><div class="score-num" id="g-score">0</div><div class="score-lbl">Correctas</div></div>
+      <div class="score-card"><div class="score-num" id="g-wrong">0</div><div class="score-lbl">Incorrectas</div></div>
+      <div class="score-card"><div class="score-num" id="g-qnum">1 / ${QBANK.length}</div><div class="score-lbl">Pregunta</div></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="g-prog" style="width:0%"></div></div>
+    <div id="g-body"></div>
+  </div>`;
+}
+
+function initGame(){
+  quizState={q:0,score:0,wrong:0,order:shuffle([...Array(QBANK.length).keys()])};
+  showQ();
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function showQ(){
+  const qs=quizState;
+  if(qs.q>=qs.order.length){showEnd();return;}
+  const qi=qs.order[qs.q];
+  const q=QBANK[qi];
+  const optOrder=shuffle([0,1,2,3]);
+  document.getElementById('g-score').textContent=qs.score;
+  document.getElementById('g-wrong').textContent=qs.wrong;
+  document.getElementById('g-qnum').textContent=`${qs.q+1} / ${qs.order.length}`;
+  document.getElementById('g-prog').style.width=`${(qs.q/qs.order.length)*100}%`;
+  let oh='';
+  optOrder.forEach(oi=>{
+    oh+=`<button class="qopt" id="qo-${oi}" onclick="answerQ(${qi},${oi})">${q.opts[oi]}</button>`;
+  });
+  document.getElementById('g-body').innerHTML=`
+    <div class="qcard">
+      <div style="padding:22px 22px 4px"><div class="qnum">Pregunta ${qs.q+1}</div></div>
+      <div class="qtext">${q.q}</div>
+      <div class="qopts">${oh}</div>
+      <div class="qfeedback" id="qfb"></div>
+      <button class="qnext" id="qnext" onclick="nextQ()">Siguiente pregunta →</button>
+    </div>`;
+}
+
+function answerQ(qi,chosen){
+  const q=QBANK[qi];
+  const correct=q.ans;
+  document.querySelectorAll('.qopt').forEach(b=>b.disabled=true);
+  const chosenBtn=document.getElementById('qo-'+chosen);
+  const correctBtn=document.getElementById('qo-'+correct);
+  const fb=document.getElementById('qfb');
+  const nxt=document.getElementById('qnext');
+  if(chosen===correct){
+    chosenBtn.classList.add('correct');
+    fb.className='qfeedback show ok';
+    fb.innerHTML=`✓ <strong>¡Correcto!</strong> ${q.exp}`;
+    quizState.score++;
+  } else {
+    chosenBtn.classList.add('wrong');
+    correctBtn.classList.add('reveal');
+    fb.className='qfeedback show fail';
+    fb.innerHTML=`✗ <strong>Incorrecto.</strong> ${q.exp}`;
+    quizState.wrong++;
+  }
+  document.getElementById('g-score').textContent=quizState.score;
+  document.getElementById('g-wrong').textContent=quizState.wrong;
+  nxt.style.display='block';
+}
+
+function nextQ(){
+  quizState.q++;
+  showQ();
+}
+
+function showEnd(){
+  const pct=Math.round((quizState.score/QBANK.length)*100);
+  const grade=pct>=90?['🏆 Excelente','#15803d','#f0fdf4']:pct>=70?['✓ Muy bien','#1e40af','#dbeafe']:pct>=50?['📖 Regular — sigue repasando','#b45309','#fef3e0']:['❌ Necesitas repasar más','#b91c1c','#fef2f2'];
+  document.getElementById('g-prog').style.width='100%';
+  document.getElementById('g-body').innerHTML=`
+    <div class="game-end">
+      <div class="end-title">¡Juego terminado!</div>
+      <div class="end-score">${quizState.score}/${QBANK.length}</div>
+      <div class="end-grade" style="background:${grade[2]};color:${grade[1]}">${grade[0]}</div>
+      <div class="end-sub">${pct}% de respuestas correctas</div>
+      <button class="restart-btn" onclick="initGame()">🔄 Volver a jugar</button>
+    </div>`;
+}
+
+/* ─── HALF LIFE ─── */
+function renderHL(){
+  return `<div class="hl-wrap">
+    <div class="hl-header">
+      <div class="hl-title">⏱ Ejercicios de Vida Media</div>
+      <div class="hl-sub">Calculadora interactiva + ejercicios clínicos progresivos con retroalimentación</div>
+    </div>
+    <div class="hl-tabs">
+      <button class="hl-tab on" onclick="hlTab('calc',this)">Calculadora</button>
+      <button class="hl-tab" onclick="hlTab('ex',this)">Ejercicios</button>
+      <button class="hl-tab" onclick="hlTab('ref',this)">Referencia rápida</button>
+    </div>
+
+    <!-- CALCULATOR -->
+    <div class="hl-section on" id="hl-calc">
+      <div class="calc-card">
+        <div class="calc-title">Calculadora de vida media y steady state</div>
+        <div class="input-row">
+          <div class="inp-group">
+            <label class="inp-lbl">Fármaco (o escribe uno)</label>
+            <select class="inp-select" id="hl-drug" onchange="hlDrugSelect()">
+              <option value="">— seleccionar fármaco —</option>
+              <option value="2">Alprazolam (t½ = 11h)</option>
+              <option value="24">Litio (t½ = 24h)</option>
+              <option value="36">Diazepam (t½ = 36h)</option>
+              <option value="26">Sertralina (t½ = 26h)</option>
+              <option value="20">Escitalopram (t½ = 27h, usa 27)</option>
+              <option value="10">Lorazepam (t½ = 10–20h)</option>
+              <option value="96">Fluoxetina (t½ media = 4 días → 96h)</option>
+              <option value="12">Haloperidol (t½ = 12–36h)</option>
+              <option value="6">Quetiapina (t½ = 6h)</option>
+              <option value="9">Olanzapina (t½ = 21–54h, usa 21)</option>
+            </select>
+          </div>
+          <div class="inp-group">
+            <label class="inp-lbl">Vida media (t½) en horas</label>
+            <input class="inp-field" type="number" id="hl-t" placeholder="Ej: 24" min="0.1" step="0.1">
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="inp-group">
+            <label class="inp-lbl">Dosis (mg)</label>
+            <input class="inp-field" type="number" id="hl-dose" placeholder="Ej: 100" min="0.01" step="0.01">
+          </div>
+          <div class="inp-group">
+            <label class="inp-lbl">Intervalo de dosis (horas)</label>
+            <input class="inp-field" type="number" id="hl-interval" placeholder="Ej: 24" min="0.1" step="0.1">
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcHL()">Calcular</button>
+        <div class="calc-result" id="hl-result"></div>
+      </div>
+    </div>
+
+    <!-- EXERCISES -->
+    <div class="hl-section" id="hl-ex">
+      <div id="exercises-list"></div>
+    </div>
+
+    <!-- REFERENCE -->
+    <div class="hl-section" id="hl-ref">
+      <div class="calc-card">
+        <div class="calc-title">Fórmulas clave de vida media</div>
+        <table class="res-table" style="margin-bottom:18px">
+          <tr><th>Concepto</th><th>Fórmula</th></tr>
+          <tr><td>Tiempo a steady state</td><td style="text-align:right;font-weight:600">5 × t½</td></tr>
+          <tr><td>% eliminado después de N t½</td><td style="text-align:right;font-weight:600">(1 - 0.5ᴺ) × 100</td></tr>
+          <tr><td>Concentración tras N t½</td><td style="text-align:right;font-weight:600">C₀ × 0.5ᴺ</td></tr>
+          <tr><td>Dosis de carga</td><td style="text-align:right;font-weight:600">Vd × Cpss diana</td></tr>
+          <tr><td>Dosis de mantenimiento</td><td style="text-align:right;font-weight:600">CL × Cpss diana</td></tr>
+        </table>
+        <div class="calc-title">Vida media de psicofármacos comunes</div>
+        <table class="res-table">
+          <tr><th>Fármaco</th><th>Clase</th><th>t½</th></tr>
+          <tr><td>Fluoxetina</td><td>ISRS</td><td>2-6 días (+ norfluoxetina 4-16 días)</td></tr>
+          <tr><td>Sertralina</td><td>ISRS</td><td>26h</td></tr>
+          <tr><td>Escitalopram</td><td>ISRS</td><td>27-32h</td></tr>
+          <tr><td>Paroxetina</td><td>ISRS</td><td>17-22h (autoinhibición)</td></tr>
+          <tr><td>Venlafaxina XR</td><td>IRSN</td><td>5h (+ desvenlafaxina 11h)</td></tr>
+          <tr><td>Litio</td><td>Estabilizador</td><td>20-24h</td></tr>
+          <tr><td>Diazepam</td><td>BZD</td><td>36-100h (+ nordazepam)</td></tr>
+          <tr><td>Alprazolam</td><td>BZD</td><td>11-15h</td></tr>
+          <tr><td>Lorazepam</td><td>BZD</td><td>10-20h</td></tr>
+          <tr><td>Clonazepam</td><td>BZD</td><td>30-40h</td></tr>
+          <tr><td>Haloperidol</td><td>AP típico</td><td>12-36h</td></tr>
+          <tr><td>Quetiapina</td><td>AP atípico</td><td>6-7h</td></tr>
+          <tr><td>Olanzapina</td><td>AP atípico</td><td>21-54h</td></tr>
+          <tr><td>Aripiprazol</td><td>AP atípico</td><td>75h (+ dehidroaripiprazol)</td></tr>
+          <tr><td>Clozapina</td><td>AP atípico</td><td>8-12h (muy variable)</td></tr>
+          <tr><td>Carbamazepina</td><td>Estabilizador</td><td>12-17h (se induce a sí misma)</td></tr>
+          <tr><td>Valproato</td><td>Estabilizador</td><td>9-16h</td></tr>
+          <tr><td>Lamotrigina</td><td>Estabilizador</td><td>25-33h (↓ con inductores, ↑ con valproato)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+function hlTab(id,btn){
+  document.querySelectorAll('.hl-section').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.hl-tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('hl-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='ex')renderExercises();
+}
+
+function hlDrugSelect(){
+  const v=document.getElementById('hl-drug').value;
+  if(v)document.getElementById('hl-t').value=v;
+}
+
+function calcHL(){
+  const t=parseFloat(document.getElementById('hl-t').value);
+  const dose=parseFloat(document.getElementById('hl-dose').value);
+  const interval=parseFloat(document.getElementById('hl-interval').value);
+  if(!t||t<=0){alert('Ingresa una vida media válida.');return;}
+  const ss_h=5*t;
+  const ss_d=(ss_h/24).toFixed(1);
+  const rows=[];
+  const maxN=8;
+  for(let n=1;n<=maxN;n++){
+    const pct=(1-Math.pow(0.5,n))*100;
+    rows.push({n,h:n*t,d:(n*t/24).toFixed(1),pct:pct.toFixed(1),remaining:(100-pct).toFixed(1)});
+  }
+  let tableH=`<table class="res-table"><tr><th>Nº de t½</th><th>Tiempo</th><th>% eliminado</th><th>% restante</th></tr>`;
+  rows.forEach(r=>{
+    const isSS=r.n===5;
+    tableH+=`<tr style="${isSS?'font-weight:600;color:var(--ink)':''}">
+      <td>${r.n}${isSS?' ← SS':''}</td>
+      <td>${r.h>=48?r.d+' días':r.h+'h'}</td>
+      <td>${r.pct}%</td>
+      <td>${r.remaining}%</td>
+    </tr>`;
+  });
+  tableH+=`</table>`;
+
+  let tlH=`<div class="timeline">`;
+  rows.slice(0,6).forEach(r=>{
+    const pct=parseFloat(r.pct);
+    tlH+=`<div class="tl-label">${r.n} t½ = ${r.h>=48?r.d+' días':r.h+'h'}</div>
+    <div class="tl-bar"><div class="tl-fill" style="width:${pct}%">${pct>15?pct+'%':''}</div></div>`;
+  });
+  tlH+=`</div>`;
+
+  let doseInfo='';
+  if(dose&&dose>0&&interval&&interval>0){
+    const fluc=((1/Math.pow(0.5,interval/t)-1)*100).toFixed(0);
+    doseInfo=`<p style="margin-top:12px;font-size:13px;color:var(--ink2)">
+      Con dosis de <strong>${dose}mg</strong> cada <strong>${interval}h</strong>: 
+      fluctuación estimada entre dosis ~${fluc}%
+      ${interval>t*2?' — intervalo muy largo para esta t½, considerar dosis más frecuentes':''}
+      ${interval<t*0.5?' — el intervalo es muy corto en relación a la t½, posible acumulación':''}
+    </p>`;
+  }
+
+  const res=document.getElementById('hl-result');
+  res.className='calc-result show';
+  res.innerHTML=`
+    <div class="res-main">Steady state en ${ss_h}h (${ss_d} días)</div>
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:14px">Con t½ = ${t}h · Se alcanza en 5 × ${t}h = ${ss_h}h</p>
+    ${tableH}${tlH}${doseInfo}`;
+}
+
+/* ─── EXERCISES ─── */
+const EXERCISES=[
+  {
+    n:1, diff:'Básico', diffC:'#15803d', diffBg:'#f0fdf4',
+    q:'La fluoxetina tiene una vida media de 4 días. ¿Cuántos días tarda en alcanzar el steady state?',
+    hint:'Recuerda: steady state = 5 × t½',
+    check:(v)=>Math.abs(v-20)<=1,
+    ans:'20 días',
+    exp:'Steady state = 5 × t½ = 5 × 4 días = 20 días. Durante este tiempo, cada dosis se va acumulando gradualmente hasta que la tasa de entrada = tasa de eliminación.'
+  },
+  {
+    n:2, diff:'Básico', diffC:'#15803d', diffBg:'#f0fdf4',
+    q:'El alprazolam tiene t½ ≈ 11 horas. Si un paciente toma la última dosis hoy a las 8am, ¿cuánto fármaco aproximadamente queda a las 8pm del mismo día (12 horas después)? Expresa el porcentaje restante (si empezó con 100%).',
+    hint:'Usa: C restante = 100% × (0.5)^(tiempo/t½)',
+    check:(v)=>Math.abs(v-50)<=5,
+    ans:'≈50%',
+    exp:'Después de 12h con t½=11h: 12/11 ≈ 1.09 vidas medias. C = 100 × 0.5^1.09 ≈ 47%. Aproximadamente la mitad (50%). Después de exactamente 1 vida media (11h), queda exactamente 50%.'
+  },
+  {
+    n:3, diff:'Básico', diffC:'#15803d', diffBg:'#f0fdf4',
+    q:'El litio tiene una t½ de 24 horas. ¿Cuántas horas (o días) tarda en alcanzar el steady state?',
+    hint:'SS = 5 × t½',
+    check:(v)=>Math.abs(v-120)<=5||Math.abs(v-5)<=0.1,
+    ans:'120 horas = 5 días',
+    exp:'SS = 5 × 24h = 120 horas = 5 días. Esto explica por qué los niveles de litio se miden después de varios días de dosis estable: los niveles en las primeras dosis no son representativos del estado estacionario.'
+  },
+  {
+    n:4, diff:'Intermedio', diffC:'#1e40af', diffBg:'#dbeafe',
+    q:'Un paciente lleva 3 semanas tomando sertralina (t½ = 26h) sin mejoría. El médico dice que "el medicamento aún no está en steady state". ¿Es esto correcto? Calcula el SS en días.',
+    hint:'SS = 5 × 26h. Convierte a días dividiendo entre 24.',
+    check:(v)=>Math.abs(v-5.4)<=0.5,
+    ans:'SS ≈ 5.4 días — NO es correcto el argumento del médico',
+    exp:'SS = 5 × 26h = 130h ÷ 24 = ≈5.4 días. Después de 3 semanas (21 días), la sertralina lleva casi 4 semanas en steady state. El argumento es incorrecto. La ausencia de mejora después de 3 semanas puede indicar dosis insuficiente o respuesta inadecuada al fármaco, no que no haya llegado al SS.'
+  },
+  {
+    n:5, diff:'Intermedio', diffC:'#1e40af', diffBg:'#dbeafe',
+    q:'Tienes una concentración inicial de diazepam de 200 ng/mL (t½ = 36h). ¿Cuál será la concentración aproximada después de 108 horas (sin más dosis)?',
+    hint:'N° de t½ = 108h / 36h = ?. Luego C = 200 × (0.5)^N',
+    check:(v)=>Math.abs(v-25)<=5,
+    ans:'25 ng/mL',
+    exp:'N° de vidas medias = 108h ÷ 36h = 3 vidas medias. Concentración = 200 × (0.5)³ = 200 × 0.125 = 25 ng/mL. Después de 3 t½, queda el 12.5% de la concentración inicial.'
+  },
+  {
+    n:6, diff:'Intermedio', diffC:'#1e40af', diffBg:'#dbeafe',
+    q:'Un paciente fumador toma clozapina 400mg/día y tiene niveles de 280 ng/mL (subterapéutico, rango: 350-600). El médico sospecha que el bajo nivel se debe al tabaco. ¿Cuándo aproximadamente alcanzará el nuevo steady state si deja de fumar?',
+    hint:'La clozapina tiene t½ ≈ 8-12h (usa 10h). SS = 5 × t½.',
+    check:(v)=>Math.abs(v-50)<=10||Math.abs(v-2)<=0.3,
+    ans:'≈50 horas (≈2 días)',
+    exp:'SS de la clozapina = 5 × 10h = 50h ≈ 2 días. Al dejar de fumar, CYP1A2 se normaliza en 1-2 semanas, pero el nuevo estado de concentración de clozapina (con el metabolismo normalizado) se alcanzará en ~50h. El médico debe monitorear el nivel a los 5-7 días de dejar de fumar y posiblemente reducir la dosis un 30%.'
+  },
+  {
+    n:7, diff:'Avanzado', diffC:'#9d174d', diffBg:'#fce7f2',
+    q:'Quieres diseñar un régimen para la lamotrigina (t½ = 25h en monoterapia). ¿Cuántos días esperarías para medir un nivel plasmático representativo si empiezas desde cero?',
+    hint:'SS = 5 × 25h. Convierte a días.',
+    check:(v)=>Math.abs(v-5.2)<=0.5,
+    ans:'≈5.2 días',
+    exp:'SS = 5 × 25h = 125h ÷ 24 ≈ 5.2 días. Importante: si el paciente toma valproato concomitante, la t½ de lamotrigina se duplica (~50h) → SS ≈ 10 días. Si toma carbamazepina (inductor), la t½ se reduce a ~15h → SS ≈ 3 días. La t½ varía enormemente según la medicación concomitante.'
+  },
+  {
+    n:8, diff:'Avanzado', diffC:'#9d174d', diffBg:'#fce7f2',
+    q:'Un paciente tomó 10mg de diazepam (t½=36h). Han pasado 5 días (120 horas). Expresa como porcentaje cuánto diazepam aproximadamente queda en su cuerpo (solo del diazepam, sin contar nordazepam).',
+    hint:'N° t½ = 120h / 36h ≈ 3.33. Usa C = 100 × (0.5)^3.33',
+    check:(v)=>Math.abs(v-9.9)<=2,
+    ans:'≈10%',
+    exp:'N = 120h / 36h ≈ 3.33 vidas medias. C = 100 × (0.5)^3.33 = 100 × 0.099 ≈ 9.9%. Después de 5 días, queda ~10% de la dosis original de diazepam. Sin embargo, el nordazepam (metabolito activo, t½ 50-100h) podría tener aún una concentración importante, lo que explica por qué el efecto clínico del diazepam puede persistir muchos días.'
+  }
+];
+
+function renderExercises(){
+  const el=document.getElementById('exercises-list');
+  if(!el)return;
+  let h='';
+  EXERCISES.forEach(ex=>{
+    h+=`<div class="ex-card">
+      <div class="ex-head">
+        <div class="ex-num">${ex.n}</div>
+        <div class="ex-q">${ex.q}</div>
+        <span class="ex-difficulty" style="background:${ex.diffBg};color:${ex.diffC}">${ex.diff}</span>
+      </div>
+      <div class="ex-body">
+        <div style="font-size:12px;color:var(--ink3);margin-bottom:10px">💡 <em>${ex.hint}</em></div>
+        <div class="ex-input-row">
+          <input class="ex-answer" type="number" id="ex-inp-${ex.n}" placeholder="Tu respuesta numérica…" step="any">
+          <button class="ex-check" onclick="checkEx(${ex.n})">Verificar</button>
+        </div>
+        <div class="ex-feedback" id="ex-fb-${ex.n}"></div>
+        <div class="ex-reveal" id="ex-rev-${ex.n}"></div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML=h;
+}
+
+function checkEx(n){
+  const ex=EXERCISES.find(e=>e.n===n);
+  const inp=document.getElementById('ex-inp-'+n);
+  const fb=document.getElementById('ex-fb-'+n);
+  const rev=document.getElementById('ex-rev-'+n);
+  const v=parseFloat(inp.value);
+  if(isNaN(v)){fb.className='ex-feedback show fail';fb.textContent='Ingresa un valor numérico.';return;}
+  if(ex.check(v)){
+    fb.className='ex-feedback show ok';
+    fb.innerHTML=`✓ <strong>¡Correcto!</strong>`;
+    rev.className='ex-reveal show';
+    rev.innerHTML=`<strong>Explicación:</strong> ${ex.exp}`;
+  } else {
+    fb.className='ex-feedback show fail';
+    fb.innerHTML=`✗ Eso no es correcto. La respuesta es <strong>${ex.ans}</strong>.`;
+    rev.className='ex-reveal show';
+    rev.innerHTML=`<strong>Explicación paso a paso:</strong> ${ex.exp}`;
+  }
+}
+
+/* ─── INIT ─── */
+buildSidebar();
+renderMain();
+document.getElementById('stotal').textContent=DATA.length;
+</script>
+</body>
+</html>
